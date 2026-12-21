@@ -113,6 +113,14 @@ function SignIn() {
       <p className={styles.underForm}>
         No account yet? <Link to="/signup" className="text-link">Create one</Link>
       </p>
+      {/* TODO: remove this preview entry once the sign-in API returns the
+          user's role and routes instructors to their dashboard itself. */}
+      <p className={styles.underForm}>
+        Instructor?{' '}
+        <Link to="/instructor/dashboard" className="text-link">
+          Preview the instructor dashboard
+        </Link>
+      </p>
     </AuthLayout>
   )
 }

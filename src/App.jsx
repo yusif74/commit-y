@@ -15,6 +15,9 @@ import QuizDetail from './pages/Quizzes/QuizDetail.jsx'
 import Grades from './pages/Grades/Grades.jsx'
 import GradeDetail from './pages/Grades/GradeDetail.jsx'
 import Profile from './pages/Profile/Profile.jsx'
+import InstructorLayout from './components/InstructorLayout/InstructorLayout.jsx'
+import InstructorDashboard from './pages/InstructorDashboard/InstructorDashboard.jsx'
+import InstructorPlaceholder from './pages/InstructorPlaceholder/InstructorPlaceholder.jsx'
 import NotFound from './pages/NotFound/NotFound.jsx'
 
 // On GitHub Pages the app lives under /commit-y/ (Vite base), so the router
@@ -49,6 +52,23 @@ function App() {
           <Route path="grades" element={<Grades />} />
           <Route path="grades/:courseId" element={<GradeDetail />} />
           <Route path="profile" element={<Profile />} />
+        </Route>
+        {/* Instructor area, built one page at a time after the student side.
+            Pathless layout so /instructor stays the landing section route. */}
+        <Route element={<InstructorLayout />}>
+          <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
+          <Route
+            path="/instructor/students"
+            element={<InstructorPlaceholder title="Students" />}
+          />
+          <Route
+            path="/instructor/courses"
+            element={<InstructorPlaceholder title="Courses" />}
+          />
+          <Route
+            path="/instructor/grading"
+            element={<InstructorPlaceholder title="Grading" />}
+          />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

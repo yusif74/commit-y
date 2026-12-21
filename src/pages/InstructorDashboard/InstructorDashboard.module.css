@@ -1,0 +1,89 @@
+.notice {
+  border: 1px solid var(--cy-lime); border-radius: 12px;
+  background: var(--cy-bg-soft); color: var(--cy-ink);
+  padding: 0.8rem 1rem; margin-bottom: 1.25rem; font-size: 0.92rem;
+}
+
+.statCard { min-height: 11.75rem; display: flex; flex-direction: column; }
+.statNumber {
+  font-size: clamp(2.1rem, 3.4vw, 2.8rem); font-weight: 700;
+  letter-spacing: -0.03em; line-height: 1; margin-bottom: 0.6rem;
+}
+.statText { color: var(--cy-ink-soft); font-size: 0.95rem; margin-bottom: 0.4rem; }
+.statFoot { color: var(--cy-muted); font-size: 0.85rem; margin: auto 0 0; padding-top: 0.8rem; }
+.cardLink {
+  margin-top: auto; padding-top: 0.8rem;
+  font-weight: 600; font-size: 0.92rem; color: var(--cy-ink);
+}
+.cardLink:hover { color: var(--cy-ink); }
+.cardLinkBtn {
+  margin-top: auto; padding: 0.8rem 0 0; align-self: flex-start;
+  border: 0; background: transparent; cursor: pointer;
+  font-weight: 600; font-size: 0.92rem; color: var(--cy-ink);
+}
+.cardLinkBtn:focus-visible { outline: 2px solid var(--cy-ink); outline-offset: 3px; }
+
+.panel { height: auto; scroll-margin-top: 5.5rem; }
+.panelHead {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; margin-bottom: 0.5rem;
+}
+.panelTitle {
+  font-size: clamp(1.15rem, 1.7vw, 1.4rem); font-weight: 650;
+  letter-spacing: -0.015em; margin: 0;
+}
+.panelNote { color: var(--cy-muted); font-size: 0.88rem; margin: 1rem 0 0; }
+
+.approvalRow {
+  display: flex; align-items: center; gap: 0.9rem;
+  padding: 0.85rem 0; flex-wrap: wrap;
+}
+.miniAvatar {
+  width: 38px; height: 38px; border-radius: 50%; flex: none;
+  background: var(--cy-bg-soft); border: 1px solid var(--cy-line);
+  color: var(--cy-ink); font-size: 0.68rem; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.approvalInfo { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.approvalName { font-weight: 600; font-size: 0.95rem; overflow-wrap: anywhere; }
+.approvalMeta { color: var(--cy-muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+.approvalActions { display: inline-flex; gap: 0.5rem; flex: none; margin-inline-start: auto; }
+.approveBtn {
+  border: 1px solid var(--cy-lime); border-radius: 999px;
+  background: var(--cy-lime); color: var(--cy-ink);
+  font-weight: 600; font-size: 0.85rem; padding: 0.4rem 0.95rem;
+  cursor: pointer; transition: background 0.18s ease, border-color 0.18s ease;
+}
+.approveBtn:hover, .approveBtn:focus-visible {
+  background: var(--cy-lime-dark); border-color: var(--cy-lime-dark);
+}
+.rejectBtn {
+  border: 1px solid var(--cy-line); border-radius: 999px;
+  background: transparent; color: var(--cy-ink-soft);
+  font-weight: 550; font-size: 0.85rem; padding: 0.4rem 0.95rem;
+  cursor: pointer; transition: color 0.18s ease, border-color 0.18s ease;
+}
+.rejectBtn:hover, .rejectBtn:focus-visible {
+  background: transparent; color: var(--cy-ink); border-color: var(--cy-ink-soft);
+}
+.approveBtn:focus-visible, .rejectBtn:focus-visible {
+  outline: 2px solid var(--cy-ink); outline-offset: 3px;
+}
+
+.gradingRow {
+  display: flex; align-items: center; gap: 0.9rem;
+  padding: 0.85rem 0.5rem; margin-inline: -0.5rem; border-radius: 10px;
+  color: inherit; transition: background 0.18s ease;
+}
+.gradingRow:hover, .gradingRow:focus-visible {
+  color: inherit; background: var(--cy-bg-soft);
+}
+.gradingNumber {
+  font-size: 0.8rem; font-weight: 600; color: var(--cy-muted);
+  flex: none; width: 1.6rem;
+}
+.gradeAction { font-weight: 600; font-size: 0.88rem; white-space: nowrap; flex: none; }
+
+@media (max-width: 575.98px) {
+  .approvalActions { margin-inline-start: 3rem; }
+}
