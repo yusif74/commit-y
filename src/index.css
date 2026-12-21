@@ -1,5 +1,77 @@
-*{
+:root {
+  --cy-bg: #efede6;
+  --cy-bg-soft: #f5f3ec;
+  --cy-ink: #141512;
+  --cy-ink-soft: #3d3f38;
+  --cy-muted: #7a7c72;
+  --cy-line: #d9d6ca;
+  --cy-lime: #c9f73a;
+  --cy-lime-dark: #a8d92e;
+  --cy-black-panel: #171814;
+  --cy-radius: 14px;
+}
+
+* {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--cy-bg);
+  color: var(--cy-ink);
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--cy-lime);
+}
+
+/* Shared lime call-to-action, used with Bootstrap's .btn */
+.btn-lime {
+  --bs-btn-bg: var(--cy-lime);
+  --bs-btn-border-color: var(--cy-lime);
+  --bs-btn-color: var(--cy-ink);
+  --bs-btn-hover-bg: var(--cy-lime-dark);
+  --bs-btn-hover-border-color: var(--cy-lime-dark);
+  --bs-btn-hover-color: var(--cy-ink);
+  --bs-btn-active-bg: var(--cy-lime-dark);
+  --bs-btn-active-border-color: var(--cy-lime-dark);
+  --bs-btn-active-color: var(--cy-ink);
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.72rem 1.35rem;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-lime:hover {
+  transform: translateY(-1px);
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--cy-muted);
+  margin-bottom: 1rem;
+}
+
+.text-link {
+  font-weight: 600;
+  border-bottom: 2px solid var(--cy-lime);
+  padding-bottom: 1px;
+}
+
+.text-link:hover {
+  color: var(--cy-ink);
+  border-bottom-color: var(--cy-ink);
 }

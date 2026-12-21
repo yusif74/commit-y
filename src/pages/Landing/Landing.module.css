@@ -1,0 +1,140 @@
+.heroTitle {
+  font-size: clamp(2.6rem, 6vw, 4.3rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  max-width: 11ch;
+}
+
+.heroText {
+  color: var(--cy-ink-soft);
+  font-size: 1.02rem;
+  line-height: 1.65;
+  max-width: 42ch;
+  margin-top: 1.4rem;
+}
+
+.heroNote {
+  font-size: 0.8rem;
+  color: var(--cy-muted);
+  margin-top: 2.6rem;
+}
+
+.plainLink {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.plainLink:hover {
+  color: var(--cy-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.instructorPanel {
+  background: var(--cy-black-panel);
+  color: var(--cy-bg);
+  border-radius: 22px;
+  padding: clamp(2rem, 5vw, 3.5rem);
+}
+
+.panelEyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--cy-lime);
+  margin-bottom: 1rem;
+}
+
+.panelTitle {
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  max-width: 16ch;
+}
+
+.panelText {
+  color: rgba(239, 237, 230, 0.78);
+  line-height: 1.65;
+  max-width: 52ch;
+}
+
+.statValue {
+  font-size: clamp(1.9rem, 4vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.statLabel {
+  font-size: 0.78rem;
+  color: rgba(239, 237, 230, 0.6);
+  margin-top: 0.45rem;
+}
+
+.sectionTitle {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 2rem;
+}
+
+.courseList {
+  border-top: 1px solid var(--cy-line);
+}
+
+.courseRow {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding-block: 1.6rem;
+  border-bottom: 1px solid var(--cy-line);
+}
+
+.courseIndex {
+  font-size: 0.8rem;
+  color: var(--cy-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.courseName {
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.35rem;
+}
+
+.courseDetail {
+  color: var(--cy-ink-soft);
+  margin: 0;
+  max-width: 56ch;
+}
+
+.courseMeta {
+  font-size: 0.8rem;
+  color: var(--cy-muted);
+  white-space: nowrap;
+}
+
+.ctaTitle {
+  font-size: clamp(2.2rem, 5.5vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.ctaText {
+  color: var(--cy-ink-soft);
+  margin-top: 1rem;
+}
+
+@media (max-width: 767.98px) {
+  .courseRow {
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+  }
+
+  .courseMeta {
+    width: 100%;
+    padding-left: 2.4rem;
+  }
+}

@@ -1,0 +1,26 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(239, 237, 230, 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.logo {
+  font-weight: 800;
+  font-size: 1.02rem;
+  letter-spacing: -0.02em;
+}
+
+.logo:hover {
+  color: var(--cy-ink);
+}
+
+.navLink {
+  font-size: 0.9rem;
+  color: var(--cy-ink-soft);
+}
+
+.navLink:hover {
+  color: var(--cy-ink);
+}

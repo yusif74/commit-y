@@ -1,16 +1,37 @@
-# React + Vite
+# Commit-Y
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal learning platform by Yusif Sameh — video lectures, assignments,
+quizzes and grades for his classroom students.
 
-Currently, two official plugins are available:
+Front-end only for now (React + JavaScript + Bootstrap, built with Vite).
+The backend comes later.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run it
 
-## React Compiler
+```
+npm install
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## What's built so far
 
-## Expanding the ESLint configuration
+Milestone 1 — landing and auth screens:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `/` — Landing page
+- `/signin` — Sign in
+- `/signup` — Create account
+- `/reset-password` — Reset password
+- `/pending-approval` — Waiting on instructor approval
+
+Forms validate on the front-end only; account checking, email sending and
+approval connect when the backend is ready.
+
+## Structure
+
+- `src/pages/` — one folder per screen
+- `src/components/` — shared pieces (Navbar, Footer, AuthLayout, CodeVisual),
+  each with its own CSS module, matching the generate-react-cli template
+- `src/index.css` — palette variables (beige / black / lime) and shared styles
+
+Next milestones: student area (courses, lectures, assignments, quizzes,
+grades), then the instructor dashboard.

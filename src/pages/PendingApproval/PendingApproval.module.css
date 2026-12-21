@@ -1,0 +1,27 @@
+.details {
+  border-top: 1px solid var(--cy-line);
+  margin-bottom: 1.8rem;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 0.95rem;
+  border-bottom: 1px solid var(--cy-line);
+}
+
+.row dt {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--cy-muted);
+}
+
+.row dd {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 650;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
