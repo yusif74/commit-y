@@ -1,0 +1,22 @@
+.requirements { list-style: none; margin: 1.25rem 0 0; padding: 0; }
+.requirements li {
+  display: flex; gap: 1rem; padding: 0.8rem 0;
+  border-top: 1px solid var(--cy-line); color: var(--cy-ink-soft); line-height: 1.55;
+}
+.reqNumber { font-weight: 800; color: var(--cy-muted); font-variant-numeric: tabular-nums; }
+.feedback {
+  margin-top: 1.5rem; background: var(--cy-bg-soft);
+  border: 1px solid var(--cy-line); border-radius: 12px; padding: 1.1rem 1.25rem;
+}
+.dropZone {
+  display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+  border: 1.5px dashed var(--cy-line); border-radius: 12px;
+  padding: 1.6rem 1rem; cursor: pointer; text-align: center;
+  color: var(--cy-ink-soft); transition: background 0.15s ease, border-color 0.15s ease;
+}
+.dropZone:hover, .dropZone:focus-within {
+  background: var(--cy-bg-soft); border-color: var(--cy-lime);
+}
+.dropZone i { font-size: 1.4rem; color: var(--cy-muted); }
+.dropZone small { color: var(--cy-muted); }
+.deadline { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.25rem; }

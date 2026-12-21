@@ -8,6 +8,12 @@ import StudentLayout from './components/StudentLayout/StudentLayout.jsx'
 import MyCourses from './pages/MyCourses/MyCourses.jsx'
 import CourseOverview from './pages/CourseOverview/CourseOverview.jsx'
 import LecturePlayer from './pages/LecturePlayer/LecturePlayer.jsx'
+import Assignments from './pages/Assignments/Assignments.jsx'
+import AssignmentDetail from './pages/Assignments/AssignmentDetail.jsx'
+import Quizzes from './pages/Quizzes/Quizzes.jsx'
+import QuizDetail from './pages/Quizzes/QuizDetail.jsx'
+import Grades from './pages/Grades/Grades.jsx'
+import GradeDetail from './pages/Grades/GradeDetail.jsx'
 import StudentPlaceholder from './pages/StudentPlaceholder/StudentPlaceholder.jsx'
 
 function App() {
@@ -30,9 +36,12 @@ function App() {
             path="courses/:courseId/lectures/:lectureId"
             element={<LecturePlayer />}
           />
-          <Route path="assignments" element={<StudentPlaceholder title="Assignments" />} />
-          <Route path="quizzes" element={<StudentPlaceholder title="Quizzes" />} />
-          <Route path="grades" element={<StudentPlaceholder title="My grades" />} />
+          <Route path="assignments" element={<Assignments />} />
+          <Route path="assignments/:assignmentId" element={<AssignmentDetail />} />
+          <Route path="quizzes" element={<Quizzes />} />
+          <Route path="quizzes/:quizId" element={<QuizDetail />} />
+          <Route path="grades" element={<Grades />} />
+          <Route path="grades/:courseId" element={<GradeDetail />} />
           <Route path="profile" element={<StudentPlaceholder title="Profile" />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

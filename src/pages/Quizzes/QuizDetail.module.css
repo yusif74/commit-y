@@ -1,0 +1,52 @@
+.progressTrack {
+  height: 4px; background: #e4e0d2; border-radius: 999px;
+  margin: 0.4rem 0 1.4rem; overflow: hidden;
+}
+.progressFill { height: 100%; background: var(--cy-ink); border-radius: 999px; transition: width 0.2s ease; }
+.question {
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem); font-weight: 800;
+  letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 1.4rem;
+}
+.options { display: grid; gap: 0.65rem; }
+.option {
+  display: flex; align-items: center; gap: 0.9rem; text-align: left;
+  background: #fff; border: 1px solid var(--cy-line); border-radius: 12px;
+  padding: 0.95rem 1.1rem; font-size: 0.98rem; color: var(--cy-ink);
+  cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.option:hover { background: var(--cy-bg-soft); transform: translateY(-1px); }
+.option:focus-visible { outline: 2px solid var(--cy-ink); outline-offset: 2px; }
+.optionSelected {
+  border-color: var(--cy-lime); background: #f4fbd9;
+  box-shadow: 0 0 0 1px var(--cy-lime);
+}
+.optionLetter {
+  flex: none; width: 30px; height: 30px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--cy-line); font-weight: 700; font-size: 0.82rem;
+  background: var(--cy-bg-soft);
+}
+.optionSelected .optionLetter { background: var(--cy-lime); border-color: var(--cy-lime); }
+.navBtn {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  border: 1px solid var(--cy-ink); border-radius: 999px;
+  padding: 0.6rem 1.2rem; font-weight: 700; font-size: 0.92rem;
+  color: var(--cy-ink); background: transparent; cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.navBtn:hover:not(:disabled), .navBtn:focus-visible:not(:disabled) {
+  background: var(--cy-lime); transform: translateY(-1px);
+}
+.navBtn:disabled { opacity: 0.35; cursor: default; }
+.reviewRow {
+  display: flex; gap: 1rem; align-items: baseline; padding: 0.9rem 0;
+}
+.reviewNumber { font-weight: 800; color: var(--cy-muted); font-variant-numeric: tabular-nums; }
+.reviewText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.reviewText small { color: var(--cy-muted); }
+.right, .wrong {
+  flex: none; font-size: 0.72rem; font-weight: 700; border-radius: 999px;
+  padding: 0.18rem 0.6rem; border: 1px solid var(--cy-line);
+}
+.right { background: var(--cy-lime); border-color: var(--cy-lime); }
+.wrong { background: var(--cy-ink); border-color: var(--cy-ink); color: #fbfaf6; }
