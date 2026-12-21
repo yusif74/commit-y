@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Commit-Y</title>
+    <script>
+      // GitHub Pages SPA fallback (spa-github-pages approach).
+      // GitHub Pages has no server-side routing, so refreshing or deep-linking
+      // a nested URL like /commit-y/student/courses serves this 404.html.
+      // Redirect to the app root with the path encoded in the query string;
+      // the restore script in index.html converts it back before React
+      // Router reads the URL, so the student lands on the right page.
+      // pathSegmentsToKeep = 1 keeps the /commit-y project prefix.
+      var pathSegmentsToKeep = 1
+
+      var l = window.location
+      l.replace(
+        l.protocol +
+          '//' +
+          l.hostname +
+          (l.port ? ':' + l.port : '') +
+          l.pathname
+            .split('/')
+            .slice(0, 1 + pathSegmentsToKeep)
+            .join('/') +
+          '/?/' +
+          l.pathname
+            .slice(1)
+            .split('/')
+            .slice(pathSegmentsToKeep)
+            .join('/')
+            .replace(/&/g, '~and~') +
+          (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
+          l.hash,
+      )
+    </script>
+  </head>
+  <body></body>
+</html>
