@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import Logo from '../Logo/Logo.jsx'
 import styles from './Navbar.module.css'
 
 const sectionLinks = [
@@ -41,8 +40,7 @@ function Navbar() {
   return (
     <header className={styles.header}>
       <nav className="container d-flex align-items-center gap-3 gap-md-4 py-3" aria-label="Main">
-        <Link to="/" className={`${styles.logo} d-inline-flex align-items-center gap-2`} onClick={scrollToTop}>
-          <Logo />
+        <Link to="/" className={styles.logo} onClick={scrollToTop}>
           Commit-Y
         </Link>
 

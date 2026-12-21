@@ -1,5 +1,4 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
-import Logo from '../Logo/Logo.jsx'
 import styles from './StudentLayout.module.css'
 
 const links = [
@@ -16,8 +15,7 @@ function StudentLayout() {
       <header className={styles.header}>
         <div className="container-fluid px-3 px-md-4">
           <div className="d-flex align-items-center gap-3 gap-md-4 py-3">
-            <Link to="/student/courses" className={`${styles.logo} d-inline-flex align-items-center gap-2`}>
-              <Logo />
+            <Link to="/student/courses" className={styles.logo}>
               Commit-Y
             </Link>
             <nav className={styles.nav} aria-label="Student">
