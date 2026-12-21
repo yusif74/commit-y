@@ -103,7 +103,7 @@ function SignUp() {
       </form>
 
       <p className={styles.underForm}>
-        Your instructor approves new accounts before you get access to the course.
+        Your instructor approves new accounts before you get access to the platform.
       </p>
     </AuthLayout>
   )

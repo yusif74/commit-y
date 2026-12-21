@@ -11,16 +11,6 @@
 .navLink { font-size: 0.9rem; color: var(--cy-ink-soft); white-space: nowrap; padding-bottom: 2px; }
 .navLink:hover { color: var(--cy-ink); }
 .active { color: var(--cy-ink); font-weight: 700; border-bottom: 2px solid var(--cy-lime); }
-.search {
-  display: none; align-items: center; gap: 0.5rem;
-  background: #fff; border: 1px solid var(--cy-line); border-radius: 9px;
-  padding: 0.35rem 0.7rem; font-size: 0.82rem; color: var(--cy-muted);
-}
-.search kbd {
-  background: var(--cy-bg-soft); border: 1px solid var(--cy-line);
-  border-radius: 5px; padding: 0 0.3rem; font-size: 0.7rem; color: var(--cy-muted);
-}
-@media (min-width: 768px) { .search { display: inline-flex; } }
 .date { font-size: 0.8rem; color: var(--cy-muted); white-space: nowrap; }
 .avatar {
   width: 30px; height: 30px; border-radius: 50%; flex: none;

@@ -31,10 +31,6 @@ function StudentLayout() {
               ))}
             </nav>
             <div className="ms-auto d-flex align-items-center gap-3">
-              <span className={styles.search} aria-hidden="true">
-                <i className="fa-solid fa-magnifying-glass" /> Search
-                <kbd>⌘K</kbd>
-              </span>
               <span className={`${styles.date} d-none d-lg-inline`}>Mon 21 Dec · Week 4</span>
               <Link to="/student/profile" className={styles.avatar} aria-label="Profile">
                 MA

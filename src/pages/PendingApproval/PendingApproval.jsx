@@ -18,7 +18,7 @@ function PendingApproval() {
       <p className="eyebrow">Account status</p>
       <h1 className={styles.title}>You are waiting on approval.</h1>
       <p className={styles.subtitle}>
-        Your instructor reviews new accounts before the course opens. Nothing
+        Your instructor reviews new accounts before the platform opens. Nothing
         else is needed from you.
       </p>
 
@@ -34,8 +34,8 @@ function PendingApproval() {
           <dd>{email}</dd>
         </div>
         <div className={pageStyles.row}>
-          <dt>Course requested</dt>
-          <dd>JavaScript Fundamentals</dd>
+          <dt>Platform</dt>
+          <dd>Commit-Y</dd>
         </div>
         <div className={pageStyles.row}>
           <dt>Requested</dt>
