@@ -1,38 +1,36 @@
-import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useFormik } from 'formik'
+import * as Yup from 'yup'
 import AuthLayout from '../../components/AuthLayout/AuthLayout.jsx'
 import styles from '../../components/AuthLayout/AuthLayout.module.css'
 
+const validationSchema = Yup.object({
+  name: Yup.string()
+    .trim()
+    .min(3, 'Enter your full name.')
+    .required('Enter your full name.'),
+  email: Yup.string()
+    .trim()
+    .email('Enter a valid email address.')
+    .required('Enter a valid email address.'),
+  password: Yup.string()
+    .min(8, 'Use at least 8 characters.')
+    .required('Use at least 8 characters.'),
+})
+
 function SignUp() {
   const navigate = useNavigate()
-  const [form, setForm] = useState({ name: '', email: '', password: '' })
-  const [errors, setErrors] = useState({})
 
-  function handleChange(event) {
-    const { name, value } = event.target
-    setForm((prev) => ({ ...prev, [name]: value }))
-    setErrors((prev) => ({ ...prev, [name]: '' }))
-  }
-
-  function handleSubmit(event) {
-    event.preventDefault()
-    const nextErrors = {}
-    if (form.name.trim().length < 3) {
-      nextErrors.name = 'Enter your full name.'
-    }
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
-      nextErrors.email = 'Enter a valid email address.'
-    }
-    if (form.password.length < 8) {
-      nextErrors.password = 'Use at least 8 characters.'
-    }
-    setErrors(nextErrors)
-    if (Object.keys(nextErrors).length > 0) return
-
-    // Front-end only for now: the account request will be sent to the
-    // backend later. Until then, show the pending-approval screen.
-    navigate('/pending-approval', { state: { email: form.email.trim() } })
-  }
+  const formik = useFormik({
+    initialValues: { name: '', email: '', password: '' },
+    validationSchema,
+    onSubmit: (values) => {
+      // TODO: send `values` to the sign-up API with axios once the backend
+      // is ready, e.g. await axios.post('/auth/signup', values)
+      // Until then, show the pending-approval screen.
+      navigate('/pending-approval', { state: { email: values.email.trim() } })
+    },
+  })
 
   return (
     <AuthLayout
@@ -44,7 +42,7 @@ function SignUp() {
       <h1 className={styles.title}>Start with your name and email.</h1>
       <p className={styles.subtitle}>Pick a course after you are approved.</p>
 
-      <form onSubmit={handleSubmit} noValidate>
+      <form onSubmit={formik.handleSubmit} noValidate>
         <div className={styles.field}>
           <label htmlFor="name" className={styles.label}>Full name</label>
           <input
@@ -53,11 +51,14 @@ function SignUp() {
             type="text"
             autoComplete="name"
             placeholder="Mariam Adel"
-            className={`${styles.input} ${errors.name ? styles.inputError : ''}`}
-            value={form.name}
-            onChange={handleChange}
+            className={`${styles.input} ${formik.touched.name && formik.errors.name ? styles.inputError : ''}`}
+            value={formik.values.name}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
           />
-          {errors.name && <p className={styles.error}>{errors.name}</p>}
+          {formik.touched.name && formik.errors.name && (
+            <p className={styles.error}>{formik.errors.name}</p>
+          )}
         </div>
 
         <div className={styles.field}>
@@ -68,11 +69,14 @@ function SignUp() {
             type="email"
             autoComplete="email"
             placeholder="mariam.adel@example.com"
-            className={`${styles.input} ${errors.email ? styles.inputError : ''}`}
-            value={form.email}
-            onChange={handleChange}
+            className={`${styles.input} ${formik.touched.email && formik.errors.email ? styles.inputError : ''}`}
+            value={formik.values.email}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
           />
-          {errors.email && <p className={styles.error}>{errors.email}</p>}
+          {formik.touched.email && formik.errors.email && (
+            <p className={styles.error}>{formik.errors.email}</p>
+          )}
         </div>
 
         <div className={styles.field}>
@@ -83,11 +87,14 @@ function SignUp() {
             type="password"
             autoComplete="new-password"
             placeholder="••••••••••"
-            className={`${styles.input} ${errors.password ? styles.inputError : ''}`}
-            value={form.password}
-            onChange={handleChange}
+            className={`${styles.input} ${formik.touched.password && formik.errors.password ? styles.inputError : ''}`}
+            value={formik.values.password}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
           />
-          {errors.password && <p className={styles.error}>{errors.password}</p>}
+          {formik.touched.password && formik.errors.password && (
+            <p className={styles.error}>{formik.errors.password}</p>
+          )}
         </div>
 
         <button type="submit" className={`btn btn-lime ${styles.submit}`}>

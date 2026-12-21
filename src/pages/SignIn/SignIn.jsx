@@ -1,34 +1,38 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useFormik } from 'formik'
+import * as Yup from 'yup'
 import AuthLayout from '../../components/AuthLayout/AuthLayout.jsx'
 import styles from '../../components/AuthLayout/AuthLayout.module.css'
 
+const validationSchema = Yup.object({
+  email: Yup.string()
+    .trim()
+    .email('Enter a valid email address.')
+    .required('Enter a valid email address.'),
+  password: Yup.string()
+    .min(8, 'Your password is at least 8 characters.')
+    .required('Your password is at least 8 characters.'),
+  remember: Yup.boolean(),
+})
+
 function SignIn() {
-  const [form, setForm] = useState({ email: '', password: '', remember: false })
-  const [errors, setErrors] = useState({})
   const [notice, setNotice] = useState('')
 
+  const formik = useFormik({
+    initialValues: { email: '', password: '', remember: false },
+    validationSchema,
+    onSubmit: (values) => {
+      // TODO: send `values` to the sign-in API with axios once the backend
+      // is ready, e.g. await axios.post('/auth/signin', values)
+      void values
+      setNotice('This is the front-end preview — sign-in will connect when the backend is ready.')
+    },
+  })
+
   function handleChange(event) {
-    const { name, value, type, checked } = event.target
-    setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }))
-    setErrors((prev) => ({ ...prev, [name]: '' }))
     setNotice('')
-  }
-
-  function handleSubmit(event) {
-    event.preventDefault()
-    const nextErrors = {}
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
-      nextErrors.email = 'Enter a valid email address.'
-    }
-    if (form.password.length < 8) {
-      nextErrors.password = 'Your password is at least 8 characters.'
-    }
-    setErrors(nextErrors)
-    if (Object.keys(nextErrors).length > 0) return
-
-    // Front-end only for now: account checking arrives with the backend.
-    setNotice('This is the front-end preview — sign-in will connect when the backend is ready.')
+    formik.handleChange(event)
   }
 
   return (
@@ -43,7 +47,7 @@ function SignIn() {
 
       {notice && <div className={styles.notice} role="status">{notice}</div>}
 
-      <form onSubmit={handleSubmit} noValidate>
+      <form onSubmit={formik.handleSubmit} noValidate>
         <div className={styles.field}>
           <label htmlFor="email" className={styles.label}>Email address</label>
           <input
@@ -52,11 +56,14 @@ function SignIn() {
             type="email"
             autoComplete="email"
             placeholder="mariam.adel@example.com"
-            className={`${styles.input} ${errors.email ? styles.inputError : ''}`}
-            value={form.email}
+            className={`${styles.input} ${formik.touched.email && formik.errors.email ? styles.inputError : ''}`}
+            value={formik.values.email}
             onChange={handleChange}
+            onBlur={formik.handleBlur}
           />
-          {errors.email && <p className={styles.error}>{errors.email}</p>}
+          {formik.touched.email && formik.errors.email && (
+            <p className={styles.error}>{formik.errors.email}</p>
+          )}
         </div>
 
         <div className={styles.field}>
@@ -67,11 +74,14 @@ function SignIn() {
             type="password"
             autoComplete="current-password"
             placeholder="••••••••••"
-            className={`${styles.input} ${errors.password ? styles.inputError : ''}`}
-            value={form.password}
+            className={`${styles.input} ${formik.touched.password && formik.errors.password ? styles.inputError : ''}`}
+            value={formik.values.password}
             onChange={handleChange}
+            onBlur={formik.handleBlur}
           />
-          {errors.password && <p className={styles.error}>{errors.password}</p>}
+          {formik.touched.password && formik.errors.password && (
+            <p className={styles.error}>{formik.errors.password}</p>
+          )}
         </div>
 
         <div className="d-flex align-items-center justify-content-between mb-4">
@@ -81,8 +91,9 @@ function SignIn() {
               name="remember"
               type="checkbox"
               className="form-check-input"
-              checked={form.remember}
+              checked={formik.values.remember}
               onChange={handleChange}
+              onBlur={formik.handleBlur}
             />
             <label htmlFor="remember" className="form-check-label small">
               Keep me signed in
