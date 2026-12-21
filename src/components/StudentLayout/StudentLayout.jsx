@@ -2,7 +2,6 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import styles from './StudentLayout.module.css'
 
 const links = [
-  { to: '/student/courses', label: 'Home', end: true },
   { to: '/student/courses', label: 'Courses' },
   { to: '/student/assignments', label: 'Assignments' },
   { to: '/student/quizzes', label: 'Quizzes' },
@@ -25,7 +24,7 @@ function StudentLayout() {
                   to={link.to}
                   end={link.end}
                   className={({ isActive }) =>
-                    `${styles.navLink} ${isActive && link.label !== 'Home' ? styles.active : ''}`
+                    `${styles.navLink} ${isActive ? styles.active : ''}`
                   }
                 >
                   {link.label}

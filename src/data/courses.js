@@ -152,12 +152,6 @@ export const recentLectures = [
   { title: 'Objects, prototypes and classes', meta: 'JavaScript · Mon 14 · 31 min', courseId: 'javascript-fundamentals', lectureId: 'lecture-07' },
 ]
 
-export const termDates = [
-  { label: 'Term 1', value: '12 Jan – 28 Mar' },
-  { label: 'Term 2', value: '6 Apr – 20 Jun' },
-  { label: 'Live session — debugging', value: 'Thu 24 · 18:00' },
-  { label: 'Office hours', value: 'Sun 27 · 16:00' },
-]
 
 export function getCourse(courseId) {
   return courses.find((course) => course.id === courseId)
