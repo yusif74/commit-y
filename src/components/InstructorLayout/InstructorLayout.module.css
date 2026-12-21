@@ -11,7 +11,7 @@
   border: 1px solid var(--cy-lime); border-radius: 999px;
   padding: 0.15rem 0.55rem; background: var(--cy-lime); color: var(--cy-ink);
 }
-.nav { display: flex; gap: 1.4rem; flex: 1; min-width: 0; }
+.nav { display: flex; gap: clamp(0.8rem, 1.6vw, 1.4rem); flex: 1; min-width: 0; }
 .navLink { font-size: 0.9rem; color: var(--cy-ink-soft); white-space: nowrap; padding-block: 0.55rem; }
 .navLink:hover { color: var(--cy-ink); }
 .active { color: var(--cy-ink); font-weight: 700; border-bottom: 2px solid var(--cy-lime); }
@@ -55,7 +55,7 @@
 .mobileLink:hover { color: var(--cy-ink); background: var(--cy-bg-soft); }
 .mobileActive { color: var(--cy-ink); font-weight: 700; background: var(--cy-bg-soft); }
 
-@media (max-width: 767.98px) {
+@media (max-width: 991.98px) {
   .nav { display: none; }
   .menuButton { display: inline-flex; }
   .mobileNav { display: flex; }

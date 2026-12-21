@@ -36,6 +36,16 @@ import {
   InstructorGrades,
   InstructorGradeDetail,
 } from './pages/InstructorSections/InstructorGrades.jsx'
+import {
+  InstructorAssignments,
+  InstructorAssignmentDetail,
+  InstructorAssignmentForm,
+} from './pages/InstructorSections/InstructorAssignments.jsx'
+import {
+  InstructorQuizzes,
+  InstructorQuizDetail,
+  InstructorQuizForm,
+} from './pages/InstructorSections/InstructorQuizzes.jsx'
 import NotFound from './pages/NotFound/NotFound.jsx'
 
 // On GitHub Pages the app lives under /commit-y/ (Vite base), so the router
@@ -95,6 +105,29 @@ function App() {
             <Route
               path="/instructor/courses/:courseId/lectures/new"
               element={<InstructorUploadLecture />}
+            />
+            <Route path="/instructor/assignments" element={<InstructorAssignments />} />
+            <Route
+              path="/instructor/assignments/new"
+              element={<InstructorAssignmentForm />}
+            />
+            <Route
+              path="/instructor/assignments/:assignmentId"
+              element={<InstructorAssignmentDetail />}
+            />
+            <Route
+              path="/instructor/assignments/:assignmentId/edit"
+              element={<InstructorAssignmentForm />}
+            />
+            <Route path="/instructor/quizzes" element={<InstructorQuizzes />} />
+            <Route path="/instructor/quizzes/new" element={<InstructorQuizForm />} />
+            <Route
+              path="/instructor/quizzes/:quizId"
+              element={<InstructorQuizDetail />}
+            />
+            <Route
+              path="/instructor/quizzes/:quizId/edit"
+              element={<InstructorQuizForm />}
             />
             <Route path="/instructor/grading" element={<InstructorGrading />} />
             <Route

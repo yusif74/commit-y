@@ -183,3 +183,44 @@ textarea.input { resize: vertical; min-height: 5rem; }
   color: var(--cy-muted); font-size: 0.82rem; font-weight: 550; cursor: pointer;
 }
 .removeFile:hover, .removeFile:focus-visible { color: var(--cy-ink); }
+
+/* Assignments / quizzes: question builder + preview */
+.questionCard {
+  border: 1px solid var(--cy-line); border-radius: 14px;
+  background: #fbfaf6; padding: 1.1rem 1.2rem; margin-bottom: 1rem;
+}
+.questionHead {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; margin-bottom: 0.5rem;
+}
+.questionLabel {
+  font-size: 0.72rem; font-weight: 650; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--cy-muted);
+}
+.smallBtn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  border: 1px solid var(--cy-line); border-radius: 999px; background: transparent;
+  color: var(--cy-ink-soft); font-weight: 550; font-size: 0.82rem;
+  padding: 0.35rem 0.9rem; cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.smallBtn:hover, .smallBtn:focus-visible {
+  background: transparent; color: var(--cy-ink); border-color: var(--cy-ink-soft);
+}
+.smallBtn:focus-visible { outline: 2px solid var(--cy-ink); outline-offset: 3px; }
+.optionRow { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.35rem; }
+.optionRow .input { flex: 1; }
+.optionRadio { width: 18px; height: 18px; flex: none; accent-color: var(--cy-ink); cursor: pointer; }
+.correctHint { color: var(--cy-muted); font-size: 0.8rem; margin: 0.4rem 0 0; }
+.previewQuestion { padding: 1rem 0; }
+.previewQuestion + .previewQuestion { border-top: 1px solid var(--cy-line); }
+.previewTitle { font-weight: 600; font-size: 0.98rem; margin: 0 0 0.6rem; overflow-wrap: anywhere; }
+.previewOptions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.previewOption {
+  display: flex; align-items: center; gap: 0.6rem;
+  border: 1px solid var(--cy-line); border-radius: 10px;
+  padding: 0.5rem 0.8rem; font-size: 0.92rem; color: var(--cy-ink-soft);
+  overflow-wrap: anywhere;
+}
+.previewCorrect { border-color: var(--cy-lime); background: var(--cy-bg-soft); color: var(--cy-ink); }
+.reqList { margin: 0; padding-inline-start: 1.1rem; color: var(--cy-ink-soft); line-height: 1.65; }

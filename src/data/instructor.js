@@ -290,3 +290,204 @@ export const instructorGrades = [
     students: 8, average: null, rows: [], distribution: [],
   },
 ]
+
+// Instructor assignments: same three the students see, from the
+// instructor side (status, submission counts).
+// TODO: axios.get('/instructor/assignments')
+export const instructorAssignments = [
+  {
+    id: 'node-api-rest-layer',
+    title: 'Node.js API — build the REST layer',
+    courseId: 'node-express',
+    courseTitle: 'Node.js and Express',
+    dueDate: '2026-12-21',
+    dueLabel: 'Tonight, 23:59',
+    points: 100,
+    submissions: 2,
+    status: 'Open', // 'Open' | 'Closed' | 'Draft'
+    description:
+      'Build the REST layer for the course project: routes for courses, lectures and students, reading and writing to Postgres. Keep the controllers thin, put the queries in one place, and return proper status codes.',
+    requirements:
+      'All five routes working against your own database, tested with Postman or curl.\nOne error handler for the whole app, returning JSON, never HTML.\nA short README with the routes, the request bodies and one example response each.',
+  },
+  {
+    id: 'promises-worksheet',
+    title: 'Promises worksheet',
+    courseId: 'javascript-fundamentals',
+    courseTitle: 'JavaScript Fundamentals',
+    dueDate: '2026-12-18',
+    dueLabel: 'Fri 18 Dec, 23:59',
+    points: 50,
+    submissions: 19,
+    status: 'Closed',
+    description:
+      'The worksheet from lecture 08: rewrite the callback examples with promises, then with async and await, and note where the error handling changes.',
+    requirements:
+      'All six examples rewritten both ways.\nOne short note per example on error handling.',
+  },
+  {
+    id: 'dom-events-exercise',
+    title: 'DOM events exercise',
+    courseId: 'javascript-fundamentals',
+    courseTitle: 'JavaScript Fundamentals',
+    dueDate: '2026-12-11',
+    dueLabel: 'Fri 11 Dec, 23:59',
+    points: 100,
+    submissions: 21,
+    status: 'Closed',
+    description:
+      'Wire up the exercise page with event delegation: one listener on the list, not one per item.',
+    requirements: 'One delegated listener.\nKeyboard support for every action.',
+  },
+]
+
+// Instructor quizzes: same three the students see, with the questions
+// and correct answers only the instructor can view.
+// TODO: axios.get('/instructor/quizzes')
+export const instructorQuizzes = [
+  {
+    id: 'quiz-4-promises-and-async',
+    title: 'Quiz 4 — Promises and async',
+    courseId: 'javascript-fundamentals',
+    courseTitle: 'JavaScript Fundamentals',
+    durationMin: 20,
+    passScore: 60,
+    availableDate: '2026-12-21',
+    closesLabel: 'closes Sun 27 Dec, 23:59',
+    attempts: 9,
+    status: 'Open', // 'Open' | 'Closed' | 'Draft'
+    questions: [
+      {
+        question: 'Which of these runs after the current call stack is empty?',
+        options: [
+          "A promise's .then() callback",
+          'A setTimeout callback with a 0 ms delay',
+          'The next line of the same function',
+          'Anything inside a try / catch block',
+        ],
+        correctIndex: 0,
+        points: 2,
+      },
+      {
+        question: 'What does await do to the function it sits in?',
+        options: [
+          'Blocks the whole program',
+          'Pauses it until the promise settles',
+          'Runs it in a worker thread',
+          'Cancels the promise',
+        ],
+        correctIndex: 1,
+        points: 2,
+      },
+      {
+        question: 'Which runs first: a microtask or a macrotask?',
+        options: ['A macrotask', 'Whichever was queued first', 'A microtask', 'They run together'],
+        correctIndex: 2,
+        points: 2,
+      },
+      {
+        question: 'What does .catch() return?',
+        options: ['undefined', 'The error', 'Nothing', 'A new promise'],
+        correctIndex: 3,
+        points: 2,
+      },
+      {
+        question: 'Which is not a state of a promise?',
+        options: ['Pending', 'Waiting', 'Fulfilled', 'Rejected'],
+        correctIndex: 1,
+        points: 2,
+      },
+    ],
+  },
+  {
+    id: 'quiz-3-javascript-basics',
+    title: 'Quiz 3 — JavaScript basics',
+    courseId: 'javascript-fundamentals',
+    courseTitle: 'JavaScript Fundamentals',
+    durationMin: 20,
+    passScore: 60,
+    availableDate: '2026-12-18',
+    closesLabel: 'closed Sun 20 Dec, 23:59',
+    attempts: 20,
+    status: 'Closed',
+    questions: [
+      {
+        question: 'Which keyword stops a loop early?',
+        options: ['stop', 'exit', 'break', 'return false'],
+        correctIndex: 2,
+        points: 2,
+      },
+      {
+        question: 'What is the difference between == and ===?',
+        options: [
+          'There is none',
+          '=== compares type as well',
+          '== is faster',
+          '=== only works on numbers',
+        ],
+        correctIndex: 1,
+        points: 2,
+      },
+      {
+        question: 'Which of these creates a new promise?',
+        options: ['async function()', 'Promise.make()', 'new Promise()', 'await'],
+        correctIndex: 2,
+        points: 2,
+      },
+      {
+        question: 'What happens to errors thrown inside an async function?',
+        options: [
+          'They crash the page',
+          'They reject the returned promise',
+          'They are ignored',
+          'They become warnings',
+        ],
+        correctIndex: 1,
+        points: 2,
+      },
+      {
+        question: 'Which value is falsy?',
+        options: ["'0'", '[]', '0', '{}'],
+        correctIndex: 2,
+        points: 2,
+      },
+    ],
+  },
+  {
+    id: 'quiz-1-browser-and-dom',
+    title: 'Quiz 1 — The browser and the DOM',
+    courseId: 'front-end-development',
+    courseTitle: 'Front-End Development',
+    durationMin: 20,
+    passScore: 60,
+    availableDate: '2026-12-04',
+    closesLabel: 'closed Sun 6 Dec, 23:59',
+    attempts: 17,
+    status: 'Closed',
+    questions: [
+      {
+        question: 'Which keyword stops a loop early?',
+        options: ['stop', 'exit', 'break', 'return false'],
+        correctIndex: 2,
+        points: 2,
+      },
+      {
+        question: 'What is the difference between == and ===?',
+        options: [
+          'There is none',
+          '=== compares type as well',
+          '== is faster',
+          '=== only works on numbers',
+        ],
+        correctIndex: 1,
+        points: 2,
+      },
+      {
+        question: 'Which value is falsy?',
+        options: ["'0'", '[]', '0', '{}'],
+        correctIndex: 2,
+        points: 2,
+      },
+    ],
+  },
+]

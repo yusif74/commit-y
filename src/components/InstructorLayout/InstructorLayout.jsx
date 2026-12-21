@@ -8,6 +8,8 @@ const links = [
   { to: '/instructor/dashboard', label: 'Dashboard' },
   { to: '/instructor/students', label: 'Students' },
   { to: '/instructor/courses', label: 'Courses' },
+  { to: '/instructor/assignments', label: 'Assignments' },
+  { to: '/instructor/quizzes', label: 'Quizzes' },
   { to: '/instructor/grading', label: 'Grading' },
   { to: '/instructor/grades', label: 'Grades' },
 ]
