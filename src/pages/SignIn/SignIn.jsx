@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useFormik } from 'formik'
 import * as Yup from 'yup'
 import AuthLayout from '../../components/AuthLayout/AuthLayout.jsx'
@@ -18,6 +18,7 @@ const validationSchema = Yup.object({
 
 function SignIn() {
   const [notice, setNotice] = useState('')
+  const navigate = useNavigate()
 
   const formik = useFormik({
     initialValues: { email: '', password: '', remember: false },
@@ -26,7 +27,9 @@ function SignIn() {
       // TODO: send `values` to the sign-in API with axios once the backend
       // is ready, e.g. await axios.post('/auth/signin', values)
       void values
-      setNotice('This is the front-end preview — sign-in will connect when the backend is ready.')
+      // Front-end preview: go straight to the student area until the
+      // sign-in API above is wired and returns the student's session.
+      navigate('/student/courses')
     },
   })
 

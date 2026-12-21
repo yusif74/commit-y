@@ -4,6 +4,11 @@ import SignIn from './pages/SignIn/SignIn.jsx'
 import SignUp from './pages/SignUp/SignUp.jsx'
 import ResetPassword from './pages/ResetPassword/ResetPassword.jsx'
 import PendingApproval from './pages/PendingApproval/PendingApproval.jsx'
+import StudentLayout from './components/StudentLayout/StudentLayout.jsx'
+import MyCourses from './pages/MyCourses/MyCourses.jsx'
+import CourseOverview from './pages/CourseOverview/CourseOverview.jsx'
+import LecturePlayer from './pages/LecturePlayer/LecturePlayer.jsx'
+import StudentPlaceholder from './pages/StudentPlaceholder/StudentPlaceholder.jsx'
 
 function App() {
   return (
@@ -17,6 +22,19 @@ function App() {
         <Route path="/signup" element={<SignUp />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/pending-approval" element={<PendingApproval />} />
+        <Route path="/student" element={<StudentLayout />}>
+          <Route index element={<Navigate to="/student/courses" replace />} />
+          <Route path="courses" element={<MyCourses />} />
+          <Route path="courses/:courseId" element={<CourseOverview />} />
+          <Route
+            path="courses/:courseId/lectures/:lectureId"
+            element={<LecturePlayer />}
+          />
+          <Route path="assignments" element={<StudentPlaceholder title="Assignments" />} />
+          <Route path="quizzes" element={<StudentPlaceholder title="Quizzes" />} />
+          <Route path="grades" element={<StudentPlaceholder title="My grades" />} />
+          <Route path="profile" element={<StudentPlaceholder title="Profile" />} />
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
