@@ -5,8 +5,8 @@
   background: radial-gradient(ellipse at 50% 40%, #23241e 0%, #131410 70%);
   user-select: none;
 }
-.lessonLabel { position: absolute; top: 1rem; left: 1.2rem; color: var(--cy-lime); font-size: 0.78rem; margin: 0; }
-.time { position: absolute; top: 1rem; right: 1.2rem; color: #9a9c92; font-size: 0.78rem; margin: 0; font-variant-numeric: tabular-nums; }
+.lessonLabel { position: absolute; top: 0.85rem; left: 1.1rem; color: var(--cy-lime); font-size: 0.72rem; margin: 0; }
+.time { position: absolute; top: 0.85rem; right: 1.1rem; color: #9a9c92; font-size: 0.72rem; margin: 0; font-variant-numeric: tabular-nums; }
 .playButton {
   width: 48px; height: 48px; border-radius: 50%;
   border: 1px solid #55574c; background: rgba(255,255,255,0.06); color: #fff;
@@ -46,14 +46,14 @@
 .seekTrack:hover .seekFill::after, .seekTrack:focus-visible .seekFill::after { transform: translateY(-50%) scale(1); }
 .playerFooter {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 1rem; padding: 0.9rem 1.4rem 1.4rem;
+  gap: 0.5rem 0.8rem; padding: 0.55rem 1.2rem 0.9rem;
   user-select: none;
 }
-.title { font-size: clamp(1.25rem, 2.2vw, 1.6rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
-.subtitle { color: #9a9c92; font-size: 0.8rem; margin: 0.35rem 0 0; }
+.title { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; margin: 0; }
+.subtitle { color: #9a9c92; font-size: 0.78rem; margin: 0.18rem 0 0; }
 .navButton {
-  border: 1px solid #44463c; border-radius: 9px; padding: 0.5rem 0.95rem;
-  font-weight: 700; font-size: 0.88rem; color: #f4f2ea;
+  border: 1px solid #44463c; border-radius: 999px; padding: 0.28rem 0.65rem;
+  font-weight: 600; font-size: 0.78rem; color: #c9cabe;
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 .navButton:hover { color: var(--cy-lime); border-color: var(--cy-lime); }
@@ -108,7 +108,7 @@
 .player:focus-visible { outline: 2px solid var(--cy-lime); outline-offset: 2px; }
 .controlsBar {
   display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 0.35rem 0.7rem; padding: 0.2rem 1.2rem 0.45rem;
+  flex-wrap: wrap; gap: 0.25rem 0.6rem; padding: 0.1rem 1.1rem 0.3rem;
 }
 .controlsGroup { display: flex; align-items: center; gap: 0.15rem; }
 .controlButton {
@@ -121,37 +121,37 @@
 .skipLabel { position: absolute; font-size: 0.46rem; font-weight: 700; margin-top: 2px; }
 .volumeGroup { display: flex; align-items: center; gap: 0.15rem; }
 .volumeSlider {
-  width: 62px; accent-color: var(--cy-lime); cursor: pointer; height: 16px;
+  width: 48px; accent-color: var(--cy-lime); cursor: pointer; height: 12px;
 }
 .controlsTime { color: #9a9c92; font-size: 0.72rem; font-variant-numeric: tabular-nums; margin-left: 0.25rem; white-space: nowrap; }
 .speedWrap { position: relative; }
 .speedButton {
-  min-width: 44px; height: 34px; padding: 0 0.5rem; border-radius: 8px;
+  min-width: 38px; height: 30px; padding: 0 0.4rem; border-radius: 7px;
   border: 1px solid #44463c; background: transparent; color: #f4f2ea;
-  font-weight: 650; font-size: 0.78rem;
+  font-weight: 600; font-size: 0.72rem;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 .speedButton:hover, .speedButton:focus-visible { background: rgba(255,255,255,0.08); color: var(--cy-lime); border-color: var(--cy-lime); }
 .speedMenu {
   position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 5;
-  min-width: 128px; padding: 0.25rem; border-radius: 10px;
+  min-width: 112px; padding: 0.2rem; border-radius: 9px;
   background: #1d1e18; border: 1px solid #44463c;
   box-shadow: 0 14px 34px rgba(0,0,0,0.45);
   display: flex; flex-direction: column;
 }
 .speedOption {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: 0.38rem 0.55rem; border: 0; border-radius: 8px; background: transparent;
-  color: #f4f2ea; font-size: 0.8rem; text-align: left; cursor: pointer;
+  padding: 0.3rem 0.45rem; border: 0; border-radius: 7px; background: transparent;
+  color: #f4f2ea; font-size: 0.75rem; text-align: left; cursor: pointer;
   transition: background 0.12s ease, color 0.12s ease;
 }
 .speedOption:hover, .speedOption:focus-visible { background: rgba(255,255,255,0.08); }
 .speedOptionActive { color: var(--cy-lime); font-weight: 700; }
 .fullscreenButton {
-  height: 36px; padding: 0 0.75rem; border-radius: 999px;
+  height: 32px; padding: 0 0.6rem; border-radius: 999px;
   border: 1px solid var(--cy-lime); background: var(--cy-lime); color: var(--cy-ink);
-  font-weight: 650; font-size: 0.78rem;
-  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-weight: 600; font-size: 0.72rem;
+  display: inline-flex; align-items: center; gap: 0.3rem;
   transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 .fullscreenButton:hover, .fullscreenButton:focus-visible { background: #dcff6b; transform: translateY(-1px); }
@@ -168,5 +168,7 @@
   .volumeSlider { display: none; }
   .controlsTime { margin-left: 0.15rem; }
   .fullscreenButton span { display: none; }
-  .fullscreenButton { padding: 0 0.65rem; }
+  .fullscreenButton { height: 36px; padding: 0 0.6rem; }
+  .playerFooter { padding-inline: 0.9rem; }
+  .title { font-size: 1.02rem; }
 }
