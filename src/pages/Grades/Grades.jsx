@@ -28,7 +28,9 @@ function Grades() {
                 <span className={styles.badge}>{course.letter}</span>
               </div>
               <h2 className={styles.cardTitle}>{course.courseTitle}</h2>
-              <p className={styles.bigScore}>{course.overall ?? '—'}</p>
+              <p className={styles.gradeScore}>
+                Overall {course.overall ?? '—'}
+              </p>
               <div className={styles.cardFoot}>
                 <p className={styles.meta}>
                   Assignments{' '}

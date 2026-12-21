@@ -15,7 +15,7 @@ function Assignments() {
       <div className={styles.pageHead}>
         <h1 className={styles.pageTitle}>Assignments</h1>
         <p className={styles.pageSub}>
-          One due tonight · one not started · graded work stays here.
+          One open · one submitted · graded work stays here.
         </p>
       </div>
 
