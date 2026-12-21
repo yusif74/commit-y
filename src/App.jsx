@@ -85,7 +85,7 @@ const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
 function App() {
   return (
     <BrowserRouter basename={basename}>
-      <Suspense fallback={<PageFallback />}>
+      <Suspense fallback={<PageFallback full />}>
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/platform" element={<Landing section="platform" />} />

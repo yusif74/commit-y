@@ -87,15 +87,23 @@ img, svg { max-width: 100%; }
   border-radius: 4px;
 }
 
-/* Calm placeholder while a lazy route chunk downloads. */
+/* Calm placeholder while a lazy route chunk downloads, centered in the
+   middle of the page. Inside the student/instructor layouts the height
+   leaves room for the sticky header and main padding, so the spinner sits
+   at the viewport center without causing scroll. */
 .page-fallback {
-  min-height: 45vh;
+  min-height: calc(100dvh - 10rem);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.65rem;
   color: var(--cy-muted);
   font-size: 0.92rem;
+}
+
+/* Public/auth routes have no layout shell, so center in the full viewport. */
+.page-fallback-full {
+  min-height: 100dvh;
 }
 
 .page-fallback-spinner {
