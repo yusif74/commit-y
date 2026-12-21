@@ -155,18 +155,25 @@ function LecturePlayerInner({ course, lecture }) {
             </div>
             {chapters.length > 0 ? (
               <ul className={styles.list}>
-                {chapters.map((chapter) => (
-                  <li key={chapter.title}>
-                    <button
-                      type="button"
-                      className={styles.chapterRow}
-                      onClick={() => setPosition(chapter.seconds)}
-                    >
-                      <span>{chapter.title}</span>
-                      <span className={styles.meta}>{chapter.time}</span>
-                    </button>
-                  </li>
-                ))}
+                {chapters.map((chapter, chapterIndex) => {
+                  const nextChapter = chapters[chapterIndex + 1]
+                  const isCurrent =
+                    position >= chapter.seconds &&
+                    (!nextChapter || position < nextChapter.seconds)
+                  return (
+                    <li key={chapter.title}>
+                      <button
+                        type="button"
+                        className={`${styles.chapterRow} ${isCurrent ? styles.chapterCurrent : ''}`}
+                        onClick={() => setPosition(chapter.seconds)}
+                        aria-current={isCurrent || undefined}
+                      >
+                        <span>{chapter.title}</span>
+                        <span className={styles.meta}>{chapter.time}</span>
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
             ) : (
               <p className={styles.meta}>Chapters for this lecture are on the way.</p>
@@ -174,9 +181,20 @@ function LecturePlayerInner({ course, lecture }) {
             <p className={`${styles.meta} mt-4`}>Materials</p>
             <ul className={styles.list}>
               {materials.map((material) => (
-                <li key={material.label} className={styles.statRow}>
-                  <span>{material.label}</span>
-                  <span className={styles.meta}>{material.type}</span>
+                <li key={material.label}>
+                  {/* TODO: point this at the real file URL from the API
+                      (e.g. material.url) once the backend serves materials. */}
+                  <button
+                    type="button"
+                    className={styles.materialRow}
+                    aria-label={`Download ${material.label} (${material.type})`}
+                  >
+                    <span className={styles.materialLabel}>
+                      <i className="fa-solid fa-download" aria-hidden="true" />
+                      {material.label}
+                    </span>
+                    <span className={styles.typeBadge}>{material.type}</span>
+                  </button>
                 </li>
               ))}
             </ul>

@@ -7,9 +7,9 @@
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 .courseCard:hover, .courseCard:focus-visible {
-  color: inherit; transform: translateY(-4px);
-  border-color: var(--cy-ink-soft);
-  box-shadow: 0 12px 28px rgba(20, 20, 16, 0.12);
+  color: inherit; transform: translateY(-3px);
+  border-color: var(--cy-lime);
+  box-shadow: 0 0 0 1px var(--cy-lime), 0 12px 28px rgba(20, 20, 16, 0.12);
 }
 .courseCard:focus-visible { outline: 2px solid var(--cy-ink); outline-offset: 3px; }
 .meta { font-size: 0.78rem; color: var(--cy-muted); margin-bottom: 0.9rem; }

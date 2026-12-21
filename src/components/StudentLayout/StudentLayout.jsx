@@ -40,7 +40,7 @@ function StudentLayout() {
           </div>
         </div>
       </header>
-      <main className="container-fluid px-3 px-md-4 pb-4">
+      <main className="container-fluid px-3 px-md-4 pt-3 pt-md-4 pb-4">
         <Outlet />
       </main>
     </div>
