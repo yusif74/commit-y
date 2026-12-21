@@ -22,6 +22,7 @@ html {
 }
 
 body {
+  overflow-x: clip;
   background: var(--cy-bg);
   color: var(--cy-ink);
   font-family: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
