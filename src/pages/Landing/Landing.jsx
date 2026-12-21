@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../../components/Navbar/Navbar.jsx'
 import Footer from '../../components/Footer/Footer.jsx'
@@ -28,14 +29,32 @@ const courses = [
   },
 ]
 
-function Landing() {
+function Landing({ section }) {
+  const isFirstRender = useRef(true)
+
+  // /platform, /courses and /instructor render this page scrolled to the
+  // matching section. A direct visit lands there instantly; clicking a
+  // navbar link while already on the landing scrolls smoothly.
+  useEffect(() => {
+    if (!section) {
+      if (!isFirstRender.current) {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+    } else {
+      document.getElementById(section)?.scrollIntoView({
+        behavior: isFirstRender.current ? 'instant' : 'smooth',
+      })
+    }
+    isFirstRender.current = false
+  }, [section])
+
   return (
     <>
       <Navbar />
 
       <main>
         {/* Hero */}
-        <section id="platform" className="container">
+        <section id="platform" className={`container ${styles.section}`}>
           <div className="row align-items-center g-5 py-4 py-lg-5">
             <div className="col-lg-6">
               <p className="eyebrow">Personal learning platform · Cairo</p>
@@ -51,7 +70,7 @@ function Landing() {
                 <Link to="/signup" className="btn btn-lime">
                   Enter the platform <span aria-hidden="true">→</span>
                 </Link>
-                <a href="#courses" className={styles.plainLink}>See the courses</a>
+                <Link to="/courses" className={styles.plainLink}>See the courses</Link>
               </div>
               <p className={styles.heroNote}>
                 Taught by Yusif Sameh · Student and instructor access
@@ -65,7 +84,7 @@ function Landing() {
         </section>
 
         {/* Instructor */}
-        <section id="instructor" className="container py-4 py-lg-5">
+        <section id="instructor" className={`container py-4 py-lg-5 ${styles.section}`}>
           <div className={styles.instructorPanel}>
             <div className="row g-4 align-items-end">
               <div className="col-lg-5">
@@ -95,7 +114,7 @@ function Landing() {
         </section>
 
         {/* Courses */}
-        <section id="courses" className="container py-4 py-lg-5">
+        <section id="courses" className={`container py-4 py-lg-5 ${styles.section}`}>
           <p className="eyebrow">Courses</p>
           <h2 className={styles.sectionTitle}>One track, taught in order.</h2>
           <div className={styles.courseList}>

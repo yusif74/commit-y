@@ -1,16 +1,47 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import styles from './Navbar.module.css'
 
+const sectionLinks = [
+  { to: '/platform', label: 'Platform' },
+  { to: '/courses', label: 'Courses' },
+  { to: '/instructor', label: 'Instructor' },
+]
+
 function Navbar() {
+  const { pathname } = useLocation()
+
+  // Clicking the link for the section route we are already on does not
+  // change the route, so scroll to the section manually.
+  const scrollToSection = (event, to) => {
+    if (pathname !== to) return
+    event.preventDefault()
+    document
+      .getElementById(to.slice(1))
+      ?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const scrollToTop = (event) => {
+    if (pathname !== '/') return
+    event.preventDefault()
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   return (
     <header className={styles.header}>
       <nav className="container d-flex align-items-center gap-4 py-3" aria-label="Main">
-        <Link to="/" className={styles.logo}>Commit-Y</Link>
+        <Link to="/" className={styles.logo} onClick={scrollToTop}>Commit-Y</Link>
 
         <div className="d-none d-md-flex align-items-center gap-4">
-          <a href="#platform" className={styles.navLink}>Platform</a>
-          <a href="#courses" className={styles.navLink}>Courses</a>
-          <a href="#instructor" className={styles.navLink}>Instructor</a>
+          {sectionLinks.map(({ to, label }) => (
+            <Link
+              key={to}
+              to={to}
+              className={styles.navLink}
+              onClick={(event) => scrollToSection(event, to)}
+            >
+              {label}
+            </Link>
+          ))}
         </div>
 
         <div className="ms-auto d-flex align-items-center gap-3 gap-md-4">

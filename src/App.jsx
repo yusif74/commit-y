@@ -10,6 +10,9 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/platform" element={<Landing section="platform" />} />
+        <Route path="/courses" element={<Landing section="courses" />} />
+        <Route path="/instructor" element={<Landing section="instructor" />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/reset-password" element={<ResetPassword />} />

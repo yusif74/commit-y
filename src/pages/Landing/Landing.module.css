@@ -138,3 +138,9 @@
     padding-left: 2.4rem;
   }
 }
+
+/* Keep section tops clear of the sticky navbar (~71px tall) when
+   scrolled to via /platform, /courses or /instructor. */
+.section {
+  scroll-margin-top: 5.5rem;
+}
