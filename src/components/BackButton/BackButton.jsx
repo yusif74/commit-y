@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import styles from '../../pages/studentShared.module.css'
 
-// Solid black pill back button with a lime arrow chip (no underline).
+// Calm transparent back button with a lime arrow chip (no underline,
+// no background flip on hover — only the arrow moves).
 // Defaults to Back to my courses.
 function BackButton({ to = '/student/courses', label = 'Back to my courses' }) {
   return (

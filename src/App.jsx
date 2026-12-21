@@ -14,7 +14,7 @@ import Quizzes from './pages/Quizzes/Quizzes.jsx'
 import QuizDetail from './pages/Quizzes/QuizDetail.jsx'
 import Grades from './pages/Grades/Grades.jsx'
 import GradeDetail from './pages/Grades/GradeDetail.jsx'
-import StudentPlaceholder from './pages/StudentPlaceholder/StudentPlaceholder.jsx'
+import Profile from './pages/Profile/Profile.jsx'
 
 function App() {
   return (
@@ -42,7 +42,7 @@ function App() {
           <Route path="quizzes/:quizId" element={<QuizDetail />} />
           <Route path="grades" element={<Grades />} />
           <Route path="grades/:courseId" element={<GradeDetail />} />
-          <Route path="profile" element={<StudentPlaceholder title="Profile" />} />
+          <Route path="profile" element={<Profile />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

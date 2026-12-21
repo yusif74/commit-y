@@ -47,12 +47,11 @@
 .backRow { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
 .backBtn {
   display: inline-flex; align-items: center; gap: 0.7rem;
-  border: 1px solid var(--cy-ink); border-radius: 999px;
+  border: 1px solid var(--cy-line); border-radius: 999px;
   padding: 0.45rem 1.3rem 0.45rem 0.45rem;
   font-weight: 600; font-size: 0.92rem; letter-spacing: 0.01em;
-  color: #fbfaf6; background: var(--cy-ink); text-decoration: none;
-  box-shadow: 0 6px 18px rgba(20, 21, 18, 0.18);
-  transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  color: var(--cy-ink); background: transparent; text-decoration: none;
+  transition: border-color 0.18s ease;
 }
 .backArrow {
   width: 30px; height: 30px; border-radius: 50%; flex: none;
@@ -61,11 +60,9 @@
   transition: transform 0.18s ease;
 }
 .backBtn:hover, .backBtn:focus-visible {
-  background: #26271f; color: #fbfaf6; transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(20, 21, 18, 0.22);
+  background: transparent; color: var(--cy-ink); border-color: var(--cy-lime-dark);
 }
 .backBtn:hover .backArrow, .backBtn:focus-visible .backArrow { transform: translateX(-3px); }
-.backBtn:active { transform: translateY(0); box-shadow: 0 4px 12px rgba(20, 21, 18, 0.18); }
 .backBtn:focus-visible { outline: 2px solid var(--cy-ink); outline-offset: 3px; }
 
 .list { list-style: none; margin: 0; padding: 0; }
