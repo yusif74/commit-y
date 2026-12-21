@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { endSession } from '../../auth/session.js'
 import styles from './StudentLayout.module.css'
 
 const links = [
@@ -14,6 +15,7 @@ function StudentLayout() {
   function handleSignOut() {
     // TODO: call the API logout and clear the stored token once the backend
     // is ready, e.g. await axios.post('/auth/signout'); localStorage.removeItem('token')
+    endSession()
     navigate('/')
   }
 

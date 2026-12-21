@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { startSession } from '../../auth/session.js'
 import { useFormik } from 'formik'
 import * as Yup from 'yup'
 import AuthLayout from '../../components/AuthLayout/AuthLayout.jsx'
@@ -19,6 +20,7 @@ const validationSchema = Yup.object({
 function SignIn() {
   const [notice, setNotice] = useState('')
   const navigate = useNavigate()
+  const location = useLocation()
 
   const formik = useFormik({
     initialValues: { email: '', password: '', remember: false },
@@ -27,9 +29,19 @@ function SignIn() {
       // TODO: send `values` to the sign-in API with axios once the backend
       // is ready, e.g. await axios.post('/auth/signin', values)
       void values
-      // Front-end preview: go straight to the student area until the
-      // sign-in API above is wired and returns the student's session.
-      navigate('/student/courses')
+      // Front-end preview session until the sign-in API above returns
+      // the real token + role. Student sign-in only ever opens the
+      // student area — an instructor page typed directly does not
+      // become reachable from here.
+      startSession('student')
+      const from = location.state?.from
+      const destination =
+        location.state?.intendedRole === 'student' &&
+        typeof from === 'string' &&
+        from.startsWith('/student')
+          ? from
+          : '/student/courses'
+      navigate(destination, { replace: true })
     },
   })
 
@@ -114,10 +126,17 @@ function SignIn() {
         No account yet? <Link to="/signup" className="text-link">Create one</Link>
       </p>
       {/* TODO: remove this preview entry once the sign-in API returns the
-          user's role and routes instructors to their dashboard itself. */}
+          user's role and routes instructors to their dashboard itself.
+          It sets the front-end instructor session so the route guard
+          lets the dashboard open; direct URL access without it is
+          redirected back here. */}
       <p className={styles.underForm}>
         Instructor?{' '}
-        <Link to="/instructor/dashboard" className="text-link">
+        <Link
+          to="/instructor/dashboard"
+          className="text-link"
+          onClick={() => startSession('instructor')}
+        >
           Preview the instructor dashboard
         </Link>
       </p>

@@ -159,7 +159,7 @@ function InstructorDashboard() {
             <ul className={shared.list}>
               {needsGrading.map((submission, index) => (
                 <li key={submission.id}>
-                  <Link to="/instructor/grading" className={styles.gradingRow}>
+                  <Link to={`/instructor/grading/${submission.id}`} className={styles.gradingRow}>
                     <span className={styles.gradingNumber}>
                       {String(index + 1).padStart(2, '0')}
                     </span>

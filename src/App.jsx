@@ -4,6 +4,7 @@ import SignIn from './pages/SignIn/SignIn.jsx'
 import SignUp from './pages/SignUp/SignUp.jsx'
 import ResetPassword from './pages/ResetPassword/ResetPassword.jsx'
 import PendingApproval from './pages/PendingApproval/PendingApproval.jsx'
+import RequireSession from './components/RequireSession/RequireSession.jsx'
 import StudentLayout from './components/StudentLayout/StudentLayout.jsx'
 import MyCourses from './pages/MyCourses/MyCourses.jsx'
 import CourseOverview from './pages/CourseOverview/CourseOverview.jsx'
@@ -17,7 +18,24 @@ import GradeDetail from './pages/Grades/GradeDetail.jsx'
 import Profile from './pages/Profile/Profile.jsx'
 import InstructorLayout from './components/InstructorLayout/InstructorLayout.jsx'
 import InstructorDashboard from './pages/InstructorDashboard/InstructorDashboard.jsx'
-import InstructorPlaceholder from './pages/InstructorPlaceholder/InstructorPlaceholder.jsx'
+import {
+  InstructorStudents,
+  InstructorStudentDetail,
+} from './pages/InstructorSections/InstructorStudents.jsx'
+import {
+  InstructorCourses,
+  InstructorCourseDetail,
+  InstructorCreateCourse,
+  InstructorUploadLecture,
+} from './pages/InstructorSections/InstructorCourses.jsx'
+import {
+  InstructorGrading,
+  InstructorGradingDetail,
+} from './pages/InstructorSections/InstructorGrading.jsx'
+import {
+  InstructorGrades,
+  InstructorGradeDetail,
+} from './pages/InstructorSections/InstructorGrades.jsx'
 import NotFound from './pages/NotFound/NotFound.jsx'
 
 // On GitHub Pages the app lives under /commit-y/ (Vite base), so the router
@@ -37,38 +55,58 @@ function App() {
         <Route path="/signup" element={<SignUp />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/pending-approval" element={<PendingApproval />} />
-        <Route path="/student" element={<StudentLayout />}>
-          <Route index element={<Navigate to="/student/courses" replace />} />
-          <Route path="courses" element={<MyCourses />} />
-          <Route path="courses/:courseId" element={<CourseOverview />} />
-          <Route
-            path="courses/:courseId/lectures/:lectureId"
-            element={<LecturePlayer />}
-          />
-          <Route path="assignments" element={<Assignments />} />
-          <Route path="assignments/:assignmentId" element={<AssignmentDetail />} />
-          <Route path="quizzes" element={<Quizzes />} />
-          <Route path="quizzes/:quizId" element={<QuizDetail />} />
-          <Route path="grades" element={<Grades />} />
-          <Route path="grades/:courseId" element={<GradeDetail />} />
-          <Route path="profile" element={<Profile />} />
+        {/* Internal pages need a signed-in session of the matching role;
+            typing the URL directly without one redirects to sign-in.
+            Front-end guard only — real protection is the backend token
+            and role check (see src/auth/session.js). */}
+        <Route element={<RequireSession role="student" />}>
+          <Route path="/student" element={<StudentLayout />}>
+            <Route index element={<Navigate to="/student/courses" replace />} />
+            <Route path="courses" element={<MyCourses />} />
+            <Route path="courses/:courseId" element={<CourseOverview />} />
+            <Route
+              path="courses/:courseId/lectures/:lectureId"
+              element={<LecturePlayer />}
+            />
+            <Route path="assignments" element={<Assignments />} />
+            <Route path="assignments/:assignmentId" element={<AssignmentDetail />} />
+            <Route path="quizzes" element={<Quizzes />} />
+            <Route path="quizzes/:quizId" element={<QuizDetail />} />
+            <Route path="grades" element={<Grades />} />
+            <Route path="grades/:courseId" element={<GradeDetail />} />
+            <Route path="profile" element={<Profile />} />
+          </Route>
         </Route>
-        {/* Instructor area, built one page at a time after the student side.
-            Pathless layout so /instructor stays the landing section route. */}
-        <Route element={<InstructorLayout />}>
-          <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
-          <Route
-            path="/instructor/students"
-            element={<InstructorPlaceholder title="Students" />}
-          />
-          <Route
-            path="/instructor/courses"
-            element={<InstructorPlaceholder title="Courses" />}
-          />
-          <Route
-            path="/instructor/grading"
-            element={<InstructorPlaceholder title="Grading" />}
-          />
+        {/* Pathless layout so /instructor stays the landing section route. */}
+        <Route element={<RequireSession role="instructor" />}>
+          <Route element={<InstructorLayout />}>
+            <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
+            <Route path="/instructor/students" element={<InstructorStudents />} />
+            <Route
+              path="/instructor/students/:studentId"
+              element={<InstructorStudentDetail />}
+            />
+            <Route path="/instructor/courses" element={<InstructorCourses />} />
+            <Route path="/instructor/courses/new" element={<InstructorCreateCourse />} />
+            <Route
+              path="/instructor/courses/:courseId"
+              element={<InstructorCourseDetail />}
+            />
+            <Route
+              path="/instructor/courses/:courseId/lectures/new"
+              element={<InstructorUploadLecture />}
+            />
+            <Route path="/instructor/grading" element={<InstructorGrading />} />
+            <Route
+              path="/instructor/grading/:submissionId"
+              element={<InstructorGradingDetail />}
+            />
+            <Route path="/instructor/grades" element={<InstructorGrades />} />
+            <Route
+              path="/instructor/grades/:courseId"
+              element={<InstructorGradeDetail />}
+            />
+          </Route>
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

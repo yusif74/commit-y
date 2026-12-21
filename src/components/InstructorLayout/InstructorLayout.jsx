@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { endSession } from '../../auth/session.js'
 import styles from './InstructorLayout.module.css'
 
-// Instructor nav from the design. Dashboard is built; the rest land one
-// page at a time and point at a calm placeholder until then.
+// Instructor nav: the design's sections, plus Grades (screen 28).
 const links = [
   { to: '/instructor/dashboard', label: 'Dashboard' },
   { to: '/instructor/students', label: 'Students' },
   { to: '/instructor/courses', label: 'Courses' },
   { to: '/instructor/grading', label: 'Grading' },
+  { to: '/instructor/grades', label: 'Grades' },
 ]
 
 function InstructorLayout() {
@@ -18,6 +19,7 @@ function InstructorLayout() {
   function handleSignOut() {
     // TODO: call the API logout and clear the stored token once the backend
     // is ready, e.g. await axios.post('/auth/signout'); localStorage.removeItem('token')
+    endSession()
     navigate('/')
   }
 
