@@ -18,3 +18,13 @@
   display: inline-flex; align-items: center; justify-content: center;
 }
 .avatar:hover { color: var(--cy-lime); }
+.signOut {
+  display: inline-flex; align-items: center; gap: 0.5rem; flex: none;
+  border: 1px solid var(--cy-ink); border-radius: 999px;
+  padding: 0.45rem 0.95rem; font-weight: 700; font-size: 0.85rem;
+  color: var(--cy-ink); background: transparent; cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.signOut:hover, .signOut:focus-visible { background: var(--cy-lime); transform: translateY(-1px); }
+.signOut:focus-visible { outline: 2px solid var(--cy-ink); outline-offset: 3px; }

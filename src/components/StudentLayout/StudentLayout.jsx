@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import styles from './StudentLayout.module.css'
 
 const links = [
@@ -9,6 +9,14 @@ const links = [
 ]
 
 function StudentLayout() {
+  const navigate = useNavigate()
+
+  function handleSignOut() {
+    // TODO: call the API logout and clear the stored token once the backend
+    // is ready, e.g. await axios.post('/auth/signout'); localStorage.removeItem('token')
+    navigate('/')
+  }
+
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
@@ -36,6 +44,15 @@ function StudentLayout() {
               <Link to="/student/profile" className={styles.avatar} aria-label="Profile">
                 MA
               </Link>
+              <button
+                type="button"
+                className={styles.signOut}
+                onClick={handleSignOut}
+                aria-label="Sign out"
+              >
+                <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" />
+                <span className="d-none d-sm-inline">Sign out</span>
+              </button>
             </div>
           </div>
         </div>
