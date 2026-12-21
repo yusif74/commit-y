@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Logo from '../Logo/Logo.jsx'
 import styles from './AuthLayout.module.css'
 
 // Shared shell for the auth screens: logo top-left, a contextual
@@ -7,7 +8,10 @@ function AuthLayout({ topRight, footerLeft, footerRight, children }) {
   return (
     <div className={styles.page}>
       <header className="container d-flex align-items-center justify-content-between py-3">
-        <Link to="/" className={styles.logo}>Commit-Y</Link>
+        <Link to="/" className={`${styles.logo} d-inline-flex align-items-center gap-2`}>
+          <Logo />
+          Commit-Y
+        </Link>
         <div className={styles.topRight}>{topRight}</div>
       </header>
 
