@@ -17,9 +17,14 @@ import GradeDetail from './pages/Grades/GradeDetail.jsx'
 import Profile from './pages/Profile/Profile.jsx'
 import NotFound from './pages/NotFound/NotFound.jsx'
 
+// On GitHub Pages the app lives under /commit-y/ (Vite base), so the router
+// needs the same prefix as its basename; locally BASE_URL is '/' and this
+// becomes an empty basename, leaving routes at the root.
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
+
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/platform" element={<Landing section="platform" />} />
