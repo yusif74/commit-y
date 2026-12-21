@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { getCourse } from '../../data/courses.js'
 import styles from './LecturePlayer.module.css'
@@ -20,6 +20,8 @@ function LecturePlayer() {
   return <LecturePlayerInner key={lecture.id} course={course} lecture={lecture} />
 }
 
+const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
+
 function LecturePlayerInner({ course, lecture }) {
   const durationSeconds = lecture.durationMin * 60
   const [playing, setPlaying] = useState(false)
@@ -30,20 +32,38 @@ function LecturePlayerInner({ course, lecture }) {
   )
   const [finished, setFinished] = useState(lecture.status === 'done')
   const [notes, setNotes] = useState(lecture.notes || '')
+  const [volume, setVolume] = useState(0.8)
+  const [muted, setMuted] = useState(false)
+  const [speed, setSpeed] = useState(1)
+  const [speedOpen, setSpeedOpen] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const playerRef = useRef(null)
+  // TODO: when the backend serves the real video, render a <video> here and
+  // wire these same controls to it (video.playbackRate = speed,
+  // video.volume = muted ? 0 : volume, video.currentTime for seek/skip).
 
   useEffect(() => {
     if (!playing) return undefined
     const timer = setInterval(() => {
       setPosition((value) => {
-        if (value + 1 >= durationSeconds) {
+        const nextValue = value + speed * 0.25
+        if (nextValue >= durationSeconds) {
           setPlaying(false)
           return durationSeconds
         }
-        return value + 1
+        return nextValue
       })
-    }, 1000)
+    }, 250)
     return () => clearInterval(timer)
-  }, [playing, durationSeconds])
+  }, [playing, durationSeconds, speed])
+
+  useEffect(() => {
+    function onFullscreenChange() {
+      setIsFullscreen(Boolean(document.fullscreenElement))
+    }
+    document.addEventListener('fullscreenchange', onFullscreenChange)
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange)
+  }, [])
 
   const index = course.lectures.indexOf(lecture)
   const previous = course.lectures[index - 1]
@@ -55,6 +75,68 @@ function LecturePlayerInner({ course, lecture }) {
   ]
   const progress = durationSeconds ? (position / durationSeconds) * 100 : 0
 
+  function skipBy(seconds) {
+    setPosition((value) => Math.min(durationSeconds, Math.max(0, value + seconds)))
+  }
+
+  function toggleMute() {
+    setMuted((value) => !value)
+  }
+
+  function changeVolume(event) {
+    const nextVolume = Number(event.target.value)
+    setVolume(nextVolume)
+    setMuted(nextVolume === 0)
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen()
+      } else {
+        await playerRef.current?.requestFullscreen()
+      }
+    } catch {
+      // Fullscreen can be blocked by the browser; controls stay usable inline.
+    }
+  }
+
+  function onPlayerKeyDown(event) {
+    const target = event.target
+    if (target.closest('input, textarea, select, [contenteditable="true"]')) return
+    const key = event.key.toLowerCase()
+    if (key === ' ' || key === 'k') {
+      if (target.closest('button, a')) return
+      event.preventDefault()
+      setPlaying((value) => !value)
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault()
+      skipBy(10)
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      skipBy(-10)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setVolume((value) => Math.min(1, Math.round((value + 0.1) * 10) / 10))
+      setMuted(false)
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setVolume((value) => Math.max(0, Math.round((value - 0.1) * 10) / 10))
+    } else if (key === 'm') {
+      toggleMute()
+    } else if (key === 'f') {
+      toggleFullscreen()
+    } else if (event.key === 'Escape') {
+      setSpeedOpen(false)
+    }
+  }
+
+  const volumeIcon = muted || volume === 0
+    ? 'fa-volume-xmark'
+    : volume < 0.5
+      ? 'fa-volume-low'
+      : 'fa-volume-high'
+
   function seek(event) {
     const rect = event.currentTarget.getBoundingClientRect()
     const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
@@ -65,7 +147,7 @@ function LecturePlayerInner({ course, lecture }) {
     <>
       <div className="row g-3">
         <div className="col-12 col-xl-8">
-          <section className={styles.player}>
+          <section className={styles.player} ref={playerRef} tabIndex={0} onKeyDown={onPlayerKeyDown} aria-label="Lecture video player">
             <div className={styles.screen}>
               <p className={styles.lessonLabel}>
                 Lesson {String(lecture.number).padStart(2, '0')} of {course.lectures.length}
@@ -90,7 +172,7 @@ function LecturePlayerInner({ course, lecture }) {
               aria-label="Lecture progress"
               aria-valuemin={0}
               aria-valuemax={durationSeconds}
-              aria-valuenow={position}
+              aria-valuenow={Math.round(position)}
               tabIndex={0}
               onKeyDown={(event) => {
                 if (event.key === 'ArrowRight') setPosition((v) => Math.min(durationSeconds, v + 10))
@@ -98,6 +180,88 @@ function LecturePlayerInner({ course, lecture }) {
               }}
             >
               <div className={styles.seekFill} style={{ width: `${progress}%` }} />
+            </div>
+            <div className={styles.controlsBar}>
+              <div className={styles.controlsGroup}>
+                <button type="button" className={styles.controlButton} onClick={() => setPlaying((v) => !v)} aria-label={playing ? 'Pause' : 'Play'}>
+                  <i className={`fa-solid ${playing ? 'fa-pause' : 'fa-play'}`} aria-hidden="true" />
+                </button>
+                <button type="button" className={styles.controlButton} onClick={() => skipBy(-10)} aria-label="Back 10 seconds">
+                  <i className="fa-solid fa-rotate-left" aria-hidden="true" />
+                  <span className={styles.skipLabel}>10</span>
+                </button>
+                <button type="button" className={styles.controlButton} onClick={() => skipBy(10)} aria-label="Forward 10 seconds">
+                  <i className="fa-solid fa-rotate-right" aria-hidden="true" />
+                  <span className={styles.skipLabel}>10</span>
+                </button>
+                <div className={styles.volumeGroup}>
+                  <button type="button" className={styles.controlButton} onClick={toggleMute} aria-label={muted ? 'Unmute' : 'Mute'} aria-pressed={muted}>
+                    <i className={`fa-solid ${volumeIcon}`} aria-hidden="true" />
+                  </button>
+                  <input
+                    type="range"
+                    className={styles.volumeSlider}
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    value={muted ? 0 : volume}
+                    onChange={changeVolume}
+                    aria-label="Volume"
+                  />
+                </div>
+                <span className={styles.controlsTime}>
+                  {formatTime(position)} / {formatTime(durationSeconds)}
+                </span>
+              </div>
+              <div className={styles.controlsGroup}>
+                <div
+                  className={styles.speedWrap}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) setSpeedOpen(false)
+                  }}
+                >
+                  <button
+                    type="button"
+                    className={styles.speedButton}
+                    onClick={() => setSpeedOpen((v) => !v)}
+                    aria-haspopup="listbox"
+                    aria-expanded={speedOpen}
+                    aria-label={`Playback speed ${speed}x`}
+                  >
+                    {speed}x
+                  </button>
+                  {speedOpen && (
+                    <div className={styles.speedMenu} role="listbox" aria-label="Playback speed">
+                      {SPEEDS.map((option) => (
+                        <button
+                          key={option}
+                          type="button"
+                          role="option"
+                          aria-selected={option === speed}
+                          className={`${styles.speedOption} ${option === speed ? styles.speedOptionActive : ''}`}
+                          onClick={() => {
+                            setSpeed(option)
+                            setSpeedOpen(false)
+                          }}
+                        >
+                          <span>{option === 1 ? 'Normal' : `${option}x`}</span>
+                          {option === speed && <i className="fa-solid fa-check" aria-hidden="true" />}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className={styles.fullscreenButton}
+                  onClick={toggleFullscreen}
+                  aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
+                  aria-pressed={isFullscreen}
+                >
+                  <i className={`fa-solid ${isFullscreen ? 'fa-compress' : 'fa-expand'}`} aria-hidden="true" />
+                  <span>{isFullscreen ? 'Exit' : 'Full screen'}</span>
+                </button>
+              </div>
             </div>
             <div className={styles.playerFooter}>
               <div>
