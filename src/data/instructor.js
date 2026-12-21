@@ -152,6 +152,33 @@ export const instructorStudents = [
     recentWork: [{ title: 'Your first page', mark: 42, label: '13 Nov' }],
     note: 'Paused by agreement, check in soon.',
   },
+  {
+    id: 'student-07', name: 'Hana Mostafa', email: 'hana.mostafa@example.com',
+    course: 'JavaScript Fundamentals', enrolledLabel: '12 Jan 2026',
+    progressPercent: 54, status: 'Approved', averageMark: 61,
+    attendance: '15 of 20 lectures', onTime: '5 of 9 submissions',
+    lastActive: 'Yesterday, 18:20',
+    progress: [{ course: 'JavaScript Fundamentals', label: '6 of 12 lectures', percent: 54 }],
+    recentWork: [{ title: 'Fetch and error states', mark: 64, label: '27 Nov' }],
+    note: 'Needs support on async topics.',
+  },
+  {
+    id: 'student-08', name: 'Nour Hassan', email: 'nour.hassan@example.com',
+    course: 'Front-End Development', enrolledLabel: '12 Jan 2026',
+    progressPercent: 67, status: 'Approved', averageMark: 78,
+    attendance: '17 of 20 lectures', onTime: '7 of 9 submissions',
+    lastActive: 'Today, 10:05',
+    progress: [{ course: 'Front-End Development', label: '8 of 12 lectures', percent: 67 }],
+    recentWork: [{ title: 'The DOM in practice', mark: 81, label: '16 Dec' }],
+    note: 'Consistent, good questions in class.',
+  },
+  {
+    id: 'student-pending-04', name: 'Nour El Din', email: 'nour.eldin@example.com',
+    course: 'Node.js and Express', enrolledLabel: '—',
+    progressPercent: 0, status: 'Pending', averageMark: null,
+    attendance: '—', onTime: '—', lastActive: 'Requested yesterday',
+    progress: [], recentWork: [], note: '',
+  },
 ]
 
 // TODO: axios.get('/instructor/courses')

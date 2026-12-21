@@ -7,6 +7,12 @@ import shared from '../studentShared.module.css'
 import styles from './instructorShared.module.css'
 
 const filters = ['All', 'Pending', 'Approved', 'Paused']
+// Students are grouped by course so a long list stays easy to scan.
+const courseOrder = [
+  'Front-End Development',
+  'JavaScript Fundamentals',
+  'Node.js and Express',
+]
 
 function initials(name) {
   return name.split(' ').map((part) => part[0]).slice(0, 2).join('')
@@ -17,6 +23,12 @@ export function InstructorStudents() {
   const shown = instructorStudents.filter(
     (student) => filter === 'All' || student.status === filter,
   )
+  const groups = courseOrder
+    .map((course) => ({
+      course,
+      students: shown.filter((student) => student.course === course),
+    }))
+    .filter((group) => group.students.length > 0)
   const pendingCount = instructorStudents.filter((s) => s.status === 'Pending').length
 
   return (
@@ -50,36 +62,52 @@ export function InstructorStudents() {
           text="Students in this group will appear here."
         />
       ) : (
-        <div className="row g-3">
-          {shown.map((student) => (
-            <div className="col-12 col-md-6 col-xl-4" key={student.id}>
-              <Link
-                to={`/instructor/students/${student.id}`}
-                className={`${shared.card} ${shared.clickCard}`}
-                aria-label={`Open ${student.name}`}
-              >
-                <div className="d-flex justify-content-between align-items-start gap-2">
-                  <p className={shared.meta}>{student.course}</p>
-                  <span className={`${shared.badge} ${student.status === 'Pending' ? shared.badgeDue : ''}`}>
-                    {student.status}
-                  </span>
-                </div>
-                <h2 className={shared.cardTitle}>{student.name}</h2>
-                <p className={shared.gradeScore}>
-                  {student.status === 'Pending'
-                    ? 'Waiting for approval'
-                    : `${student.progressPercent}% complete`}
-                </p>
-                <div className={shared.cardFoot}>
-                  <p className={shared.meta}>{student.email}</p>
-                  <p className={shared.meta}>
-                    {student.averageMark !== null ? `Average ${student.averageMark}` : student.lastActive}
-                  </p>
-                </div>
-              </Link>
+        groups.map((group) => (
+          <section key={group.course} className={styles.studentGroup}>
+            <div className={styles.groupHead}>
+              <h2 className={styles.groupTitle}>{group.course}</h2>
+              <span className={shared.badge}>
+                {group.students.length}{' '}
+                {group.students.length === 1 ? 'student' : 'students'}
+              </span>
             </div>
-          ))}
-        </div>
+            <ul className={styles.studentList}>
+              {group.students.map((student) => (
+                <li key={student.id}>
+                  <Link
+                    to={`/instructor/students/${student.id}`}
+                    className={styles.studentRow}
+                    aria-label={`Open ${student.name}`}
+                  >
+                    <span className={styles.miniAvatar} aria-hidden="true">
+                      {initials(student.name)}
+                    </span>
+                    <span className={styles.studentInfo}>
+                      <span className={styles.studentName}>{student.name}</span>
+                      <span className={styles.studentMeta}>{student.email}</span>
+                    </span>
+                    <span className={styles.studentProgress}>
+                      {student.status === 'Pending'
+                        ? 'Waiting for approval'
+                        : `${student.progressPercent}% complete`}
+                      {student.averageMark !== null && (
+                        <span className={styles.studentMeta}>
+                          {' '}· Average {student.averageMark}
+                        </span>
+                      )}
+                    </span>
+                    <span
+                      className={`${shared.badge} ${student.status === 'Pending' ? shared.badgeDue : ''}`}
+                    >
+                      {student.status}
+                    </span>
+                    <span className={styles.rowArrow} aria-hidden="true">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
       )}
 
       <div className={shared.backRow}>
