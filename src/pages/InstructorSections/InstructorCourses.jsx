@@ -32,8 +32,51 @@ function inputProps(formik, name) {
 }
 
 // Courses are compact stacked rows grouped by track, a touch bigger
-// than the student rows, so many courses stay easy to scan.
-const trackOrder = ['Front-end track', 'Back-end track']
+// than the student rows, so many courses stay easy to scan. Tracks are
+// dynamic: Front-end and Back-end first, then any other track the
+// instructor creates (UI/UX, Mobile, ...) in alphabetical order.
+const knownTrackOrder = ['Front-end track', 'Back-end track']
+
+function groupCoursesByTrack(courses) {
+  const tracks = [...new Set(courses.map((course) => course.track))]
+  const ordered = [
+    ...knownTrackOrder.filter((track) => tracks.includes(track)),
+    ...tracks.filter((track) => !knownTrackOrder.includes(track)).sort(),
+  ]
+  return ordered
+    .map((track) => ({
+      track,
+      courses: courses.filter((course) => course.track === track),
+    }))
+    .filter((group) => group.courses.length > 0)
+}
+
+function trackIcon(track) {
+  const name = track.toLowerCase()
+  if (name.includes('front')) return 'fa-solid fa-code'
+  if (name.includes('back')) return 'fa-solid fa-server'
+  if (name.includes('ui') || name.includes('ux') || name.includes('design')) {
+    return 'fa-solid fa-pen-ruler'
+  }
+  if (name.includes('mobile') || name.includes('android') || name.includes('ios')) {
+    return 'fa-solid fa-mobile-screen'
+  }
+  return 'fa-solid fa-book-open'
+}
+
+function formatFileSize(bytes) {
+  if (!bytes && bytes !== 0) return ''
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+function videoSourceLabel(lecture) {
+  const source = lecture.videoSource
+  if (!source) return 'No video yet'
+  if (source.type === 'file') return source.name
+  return 'Video link'
+}
 
 export function InstructorCourses() {
   const location = useLocation()
@@ -43,12 +86,7 @@ export function InstructorCourses() {
       : instructorCourses,
   )
   void setCourses
-  const groups = trackOrder
-    .map((track) => ({
-      track,
-      courses: courses.filter((course) => course.track === track),
-    }))
-    .filter((group) => group.courses.length > 0)
+  const groups = groupCoursesByTrack(courses)
 
   return (
     <>
@@ -95,7 +133,7 @@ export function InstructorCourses() {
                     aria-label={`Open ${course.title}`}
                   >
                     <span className={styles.courseIcon} aria-hidden="true">
-                      <i className="fa-solid fa-book-open" />
+                      <i className={trackIcon(course.track)} />
                     </span>
                     <span className={styles.studentInfo}>
                       <span className={styles.courseTitle}>{course.title}</span>
@@ -196,7 +234,8 @@ export function InstructorCourseDetail() {
                   {String(index + 1).padStart(2, '0')} · {lecture.title}
                 </span>
                 <span className={shared.meta}>
-                  {lecture.length} · {lecture.status}
+                  <i className="fa-regular fa-circle-play" aria-hidden="true" />{' '}
+                  {videoSourceLabel(lecture)} · {lecture.length} · {lecture.status}
                 </span>
               </li>
             ))}
@@ -215,7 +254,15 @@ export function InstructorCourseDetail() {
 const courseSchema = Yup.object({
   title: Yup.string().trim().min(3, 'Give the course a title.').required('Give the course a title.'),
   code: Yup.string().trim().min(2, 'Add a short code, like JS-101.').required('Add a short code, like JS-101.'),
-  track: Yup.string().oneOf(['Front-end track', 'Back-end track']).required(),
+  track: Yup.string()
+    .oneOf(['Front-end track', 'Back-end track', 'UI/UX track', 'Other'])
+    .required('Choose a track.'),
+  customTrack: Yup.string().when('track', {
+    is: 'Other',
+    then: (schema) =>
+      schema.trim().min(2, 'Name the new track, like Mobile.').required('Name the new track, like Mobile.'),
+    otherwise: (schema) => schema.notRequired(),
+  }),
   status: Yup.string().oneOf(['Draft', 'Published']).required(),
   summary: Yup.string().trim().min(10, 'Write a short summary.').required('Write a short summary.'),
 })
@@ -223,16 +270,23 @@ const courseSchema = Yup.object({
 export function InstructorCreateCourse() {
   const navigate = useNavigate()
   const formik = useFormik({
-    initialValues: { title: '', code: '', track: 'Front-end track', status: 'Draft', summary: '' },
+    initialValues: { title: '', code: '', track: 'Front-end track', customTrack: '', status: 'Draft', summary: '' },
     validationSchema: courseSchema,
     onSubmit: (values) => {
       // TODO: create the course through the API with axios once the backend
       // is ready, e.g. await axios.post('/instructor/courses', values)
+      const custom = values.customTrack.trim()
+      const track =
+        values.track === 'Other'
+          ? /track$/i.test(custom)
+            ? custom
+            : `${custom} track`
+          : values.track
       const newCourse = {
         id: `course-${Date.now()}`,
         title: values.title.trim(),
         code: values.code.trim().toUpperCase(),
-        track: values.track,
+        track,
         status: values.status,
         students: 0,
         summary: values.summary.trim(),
@@ -264,8 +318,15 @@ export function InstructorCreateCourse() {
                 <select {...inputProps(formik, 'track')}>
                   <option>Front-end track</option>
                   <option>Back-end track</option>
+                  <option>UI/UX track</option>
+                  <option value="Other">Other…</option>
                 </select>
               </Field>
+              {formik.values.track === 'Other' && (
+                <Field formik={formik} name="customTrack" label="New track name">
+                  <input {...inputProps(formik, 'customTrack')} placeholder="Mobile" />
+                </Field>
+              )}
               <Field formik={formik} name="status" label="Visibility">
                 <select {...inputProps(formik, 'status')}>
                   <option>Draft</option>
@@ -292,7 +353,31 @@ const lectureSchema = Yup.object({
   description: Yup.string().trim().min(10, 'Write a short description.').required('Write a short description.'),
   length: Yup.string().trim().required('Add the length, like 45 min.'),
   status: Yup.string().oneOf(['Draft', 'Published']).required(),
-})
+  videoFile: Yup.mixed()
+    .nullable()
+    .test('is-video', 'Choose a video file (MP4, WebM or MOV).', (file) => {
+      if (!file) return true
+      return (
+        (file.type && file.type.startsWith('video/')) ||
+        /\.(mp4|webm|mov|m4v)$/i.test(file.name || '')
+      )
+    }),
+  videoUrl: Yup.string()
+    .trim()
+    .test('is-url', 'Paste a valid video link, starting with https://', (value) => {
+      if (!value) return true
+      try {
+        const url = new URL(value)
+        return url.protocol === 'http:' || url.protocol === 'https:'
+      } catch {
+        return false
+      }
+    }),
+}).test(
+  'has-video',
+  'Add the lecture video: upload a file or paste a video link.',
+  (values) => Boolean(values.videoFile || values.videoUrl?.trim()),
+)
 
 export function InstructorUploadLecture() {
   const { courseId } = useParams()
@@ -302,18 +387,33 @@ export function InstructorUploadLecture() {
     location.state?.course ||
     instructorCourses.find((item) => item.id === courseId)
 
+  const [dragging, setDragging] = useState(false)
   const formik = useFormik({
-    initialValues: { title: '', description: '', length: '', status: 'Draft' },
+    initialValues: {
+      title: '', description: '', length: '', status: 'Draft',
+      videoFile: null, videoUrl: '',
+    },
     validationSchema: lectureSchema,
     onSubmit: (values) => {
-      // TODO: upload the video and create the lecture through the API with
-      // axios once the backend is ready, e.g.
-      // await axios.post(`/instructor/courses/${courseId}/lectures`, values)
+      // TODO: send the video with the lecture through the API once the
+      // backend is ready. For a file, post multipart form data, e.g.
+      // const body = new FormData()
+      // body.append('video', values.videoFile)
+      // await axios.post(`/instructor/courses/${courseId}/lectures`, body)
+      // For a link, send values.videoUrl as JSON instead. Nothing is
+      // uploaded from the front end yet.
       const newLecture = {
         id: `lecture-${Date.now()}`,
         title: values.title.trim(),
         length: values.length.trim(),
         status: values.status,
+        videoSource: values.videoFile
+          ? {
+              type: 'file',
+              name: values.videoFile.name,
+              size: values.videoFile.size,
+            }
+          : { type: 'url', url: values.videoUrl.trim() },
       }
       navigate(`/instructor/courses/${courseId}`, {
         state: {
@@ -352,6 +452,75 @@ export function InstructorUploadLecture() {
               </Field>
               <Field formik={formik} name="description" label="Description">
                 <textarea {...inputProps(formik, 'description')} placeholder="What this lecture covers, in a line or two." />
+              </Field>
+              <div className={styles.field}>
+                <span className={styles.label}>Lecture video</span>
+                <label
+                  htmlFor="videoFile"
+                  className={`${styles.dropzone} ${dragging ? styles.dropzoneActive : ''}`}
+                  onDragOver={(event) => {
+                    event.preventDefault()
+                    setDragging(true)
+                  }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={(event) => {
+                    event.preventDefault()
+                    setDragging(false)
+                    const file = event.dataTransfer.files?.[0]
+                    if (file) {
+                      formik.setFieldValue('videoFile', file)
+                      formik.setFieldTouched('videoFile', true)
+                    }
+                  }}
+                >
+                  <i className="fa-regular fa-circle-play" aria-hidden="true" />
+                  {formik.values.videoFile ? (
+                    <span>
+                      <strong>{formik.values.videoFile.name}</strong>
+                      <small>{formatFileSize(formik.values.videoFile.size)} · tap to choose another</small>
+                    </span>
+                  ) : (
+                    <span>
+                      <strong>Drop the video here, or tap to choose</strong>
+                      <small>MP4, WebM or MOV from your device</small>
+                    </span>
+                  )}
+                </label>
+                <input
+                  id="videoFile"
+                  name="videoFile"
+                  type="file"
+                  accept="video/*,.mp4,.webm,.mov,.m4v"
+                  className={styles.fileInput}
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0] || null
+                    formik.setFieldValue('videoFile', file)
+                    formik.setFieldTouched('videoFile', true)
+                  }}
+                  onBlur={() => formik.setFieldTouched('videoFile', true)}
+                />
+                {formik.values.videoFile && (
+                  <button
+                    type="button"
+                    className={styles.removeFile}
+                    onClick={() => formik.setFieldValue('videoFile', null)}
+                  >
+                    Remove file
+                  </button>
+                )}
+                {formik.touched.videoFile && formik.errors.videoFile && (
+                  <p className={styles.error}>{formik.errors.videoFile}</p>
+                )}
+                {formik.submitCount > 0 && formik.errors[''] && (
+                  <p className={styles.error}>{formik.errors['']}</p>
+                )}
+              </div>
+              <Field formik={formik} name="videoUrl" label="Or paste a video link">
+                <input
+                  {...inputProps(formik, 'videoUrl')}
+                  type="url"
+                  placeholder="https://youtube.com/watch?v=…"
+                />
               </Field>
               <Field formik={formik} name="length" label="Length">
                 <input {...inputProps(formik, 'length')} placeholder="45 min" />

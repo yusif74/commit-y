@@ -188,8 +188,8 @@ export const instructorCourses = [
     code: 'JS-101', track: 'Front-end track', status: 'Published',
     students: 22, summary: 'The language properly: scope, the event loop, promises and error handling.',
     lectures: [
-      { id: 'lec-09', title: 'Async, promises and await', length: '51 min', status: 'Published' },
-      { id: 'lec-08', title: 'Fetch and error states', length: '47 min', status: 'Published' },
+      { id: 'lec-09', title: 'Async, promises and await', length: '51 min', status: 'Published', videoSource: { type: 'file', name: 'async-promises.mp4', size: 184000000 } },
+      { id: 'lec-08', title: 'Fetch and error states', length: '47 min', status: 'Published', videoSource: { type: 'url', url: 'https://youtube.com/watch?v=example' } },
       { id: 'lec-07', title: 'The DOM in practice', length: '44 min', status: 'Published' },
       { id: 'lec-10', title: 'Modules and the build step', length: '—', status: 'Draft' },
     ],

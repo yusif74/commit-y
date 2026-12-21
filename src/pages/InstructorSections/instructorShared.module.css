@@ -145,7 +145,7 @@ textarea.input { resize: vertical; min-height: 5rem; }
 .courseRow:focus-visible { outline: 2px solid var(--cy-ink); outline-offset: 3px; }
 .courseIcon {
   width: 40px; height: 40px; border-radius: 12px; flex: none;
-  background: var(--cy-ink); color: var(--cy-lime); font-size: 1rem;
+  background: #eef3d8; border: 1px solid #dde5bd; color: var(--cy-ink); font-size: 0.95rem;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .courseTitle { font-weight: 650; font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; }
@@ -161,3 +161,25 @@ textarea.input { resize: vertical; min-height: 5rem; }
   .courseRow { flex-wrap: wrap; padding: 0.8rem 0.9rem; }
   .courseStats { order: 4; flex-basis: 100%; text-align: start; margin-inline-start: 3.75rem; }
 }
+
+/* Lecture video picker */
+.dropzone {
+  display: flex; align-items: center; gap: 0.9rem; cursor: pointer;
+  border: 1.5px dashed var(--cy-line); border-radius: 14px;
+  background: var(--cy-bg-soft); padding: 1rem 1.1rem;
+  color: var(--cy-ink-soft);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.dropzone:hover, .dropzoneActive { border-color: var(--cy-lime-dark); background: #f2f5e4; }
+.dropzone i { font-size: 1.6rem; color: var(--cy-ink); flex: none; }
+.dropzone strong { display: block; font-weight: 600; font-size: 0.94rem; color: var(--cy-ink); overflow-wrap: anywhere; }
+.dropzone small { display: block; color: var(--cy-muted); font-size: 0.8rem; margin-top: 0.15rem; }
+.fileInput {
+  position: absolute; width: 1px; height: 1px; opacity: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.removeFile {
+  margin-top: 0.5rem; padding: 0; border: 0; background: transparent;
+  color: var(--cy-muted); font-size: 0.82rem; font-weight: 550; cursor: pointer;
+}
+.removeFile:hover, .removeFile:focus-visible { color: var(--cy-ink); }
