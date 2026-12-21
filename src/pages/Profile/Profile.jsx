@@ -10,9 +10,9 @@ import styles from './Profile.module.css'
 // TODO: replace with an axios call once the backend is ready,
 // e.g. const { data } = await axios.get('/student/profile')
 const profile = {
-  initials: 'MA',
-  fullName: 'Mariam Adel',
-  email: 'mariam.adel@example.com',
+  initials: 'YS',
+  fullName: 'Youssef Sameh',
+  email: 'youssef@example.com',
   phone: '0100 123 4567',
   status: 'Approved · student',
   track: 'Front-end track · Term 1',

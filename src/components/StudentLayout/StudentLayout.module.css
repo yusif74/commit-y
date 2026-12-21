@@ -21,12 +21,12 @@
 .signOut {
   display: inline-flex; align-items: center; gap: 0.5rem; flex: none;
   border: 1px solid transparent; border-radius: 999px;
-  padding: 0.5rem 0.9rem; font-weight: 600; font-size: 0.85rem;
+  padding: 0.35rem 0.65rem; font-weight: 550; font-size: 0.8rem;
   letter-spacing: 0.01em; color: var(--cy-ink-soft);
   background: transparent; cursor: pointer; white-space: nowrap;
   transition: color 0.18s ease;
 }
-.signOut i { font-size: 0.82rem; transition: transform 0.18s ease; }
+.signOut i { font-size: 0.75rem; transition: transform 0.18s ease; }
 .signOut:hover, .signOut:focus-visible {
   background: transparent; color: var(--cy-ink);
 }

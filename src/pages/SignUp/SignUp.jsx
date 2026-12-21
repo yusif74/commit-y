@@ -50,7 +50,7 @@ function SignUp() {
             name="name"
             type="text"
             autoComplete="name"
-            placeholder="Mariam Adel"
+            placeholder="Youssef Sameh"
             className={`${styles.input} ${formik.touched.name && formik.errors.name ? styles.inputError : ''}`}
             value={formik.values.name}
             onChange={formik.handleChange}
@@ -68,7 +68,7 @@ function SignUp() {
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="mariam.adel@example.com"
+            placeholder="youssef@example.com"
             className={`${styles.input} ${formik.touched.email && formik.errors.email ? styles.inputError : ''}`}
             value={formik.values.email}
             onChange={formik.handleChange}

@@ -58,7 +58,7 @@ function SignIn() {
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="mariam.adel@example.com"
+            placeholder="youssef@example.com"
             className={`${styles.input} ${formik.touched.email && formik.errors.email ? styles.inputError : ''}`}
             value={formik.values.email}
             onChange={handleChange}

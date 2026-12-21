@@ -47,7 +47,7 @@ function ResetPassword() {
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="mariam.adel@example.com"
+            placeholder="youssef@example.com"
             className={`${styles.input} ${error ? styles.inputError : ''}`}
             value={email}
             onChange={(event) => {

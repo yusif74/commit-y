@@ -6,7 +6,7 @@ import pageStyles from './PendingApproval.module.css'
 
 function PendingApproval() {
   const location = useLocation()
-  const email = location.state?.email || 'mariam.adel@example.com'
+  const email = location.state?.email || 'youssef@example.com'
   const [checked, setChecked] = useState(false)
 
   return (
