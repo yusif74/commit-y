@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom'
 import styles from '../../pages/studentShared.module.css'
 
-// Pill back button (no underline). Defaults to Back to my courses.
+// Solid black pill back button with a lime arrow chip (no underline).
+// Defaults to Back to my courses.
 function BackButton({ to = '/student/courses', label = 'Back to my courses' }) {
   return (
     <Link to={to} className={styles.backBtn}>
-      <i className="fa-solid fa-arrow-left" aria-hidden="true" />
+      <span className={styles.backArrow} aria-hidden="true">
+        <i className="fa-solid fa-arrow-left" />
+      </span>
       {label}
     </Link>
   )

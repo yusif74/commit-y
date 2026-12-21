@@ -5,7 +5,7 @@
 .eyebrow { color: var(--cy-lime); font-size: 0.78rem; margin: 0; }
 .heroMeta { color: #9a9c92; font-size: 0.78rem; margin: 0; text-align: right; }
 .title {
-  font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 800;
+  font-size: clamp(1.65rem, 3vw, 2.25rem); font-weight: 700;
   letter-spacing: -0.03em; margin: 0.7rem 0 0;
 }
 .heroText { color: #b9bbb0; max-width: 34rem; margin: 0; font-size: 0.95rem; }
@@ -20,7 +20,7 @@
   display: flex; align-items: center; gap: 1.2rem; padding: 0.95rem 0;
 }
 a.row:hover strong { text-decoration: underline; text-decoration-color: var(--cy-lime); text-decoration-thickness: 2px; }
-.number { font-weight: 800; font-size: 0.82rem; width: 1.6rem; flex: none; }
+.number { font-weight: 700; font-size: 0.82rem; width: 1.6rem; flex: none; }
 .lectureText { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .lectureText strong { font-size: 0.95rem; }
 .lectureText small { color: var(--cy-muted); font-size: 0.78rem; margin-top: 0.15rem; }
@@ -35,7 +35,7 @@ a.row:hover strong { text-decoration: underline; text-decoration-color: var(--cy
   background: none; border: 0; padding: 1rem 0 0; font-weight: 700; font-size: 0.9rem;
   border-top: 1px solid var(--cy-line); width: 100%; text-align: left; margin-top: 0.2rem;
 }
-.percent { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin: 0; }
+.percent { font-size: 2.35rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; margin: 0; }
 .progressTrack { height: 3px; background: #e4e0d2; border-radius: 999px; margin: 1rem 0 0.6rem; overflow: hidden; }
 .progressFill { height: 100%; background: var(--cy-ink); }
 .statRow {

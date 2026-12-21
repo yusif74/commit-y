@@ -3,7 +3,7 @@
   display: flex; gap: 1rem; padding: 0.8rem 0;
   border-top: 1px solid var(--cy-line); color: var(--cy-ink-soft); line-height: 1.55;
 }
-.reqNumber { font-weight: 800; color: var(--cy-muted); font-variant-numeric: tabular-nums; }
+.reqNumber { font-weight: 700; color: var(--cy-muted); font-variant-numeric: tabular-nums; }
 .feedback {
   margin-top: 1.5rem; background: var(--cy-bg-soft);
   border: 1px solid var(--cy-line); border-radius: 12px; padding: 1.1rem 1.25rem;
@@ -19,4 +19,4 @@
 }
 .dropZone i { font-size: 1.4rem; color: var(--cy-muted); }
 .dropZone small { color: var(--cy-muted); }
-.deadline { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+.deadline { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
