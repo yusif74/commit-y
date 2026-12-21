@@ -75,3 +75,5 @@ a {
   color: var(--cy-ink);
   border-bottom-color: var(--cy-ink);
 }
+
+img, svg { max-width: 100%; }

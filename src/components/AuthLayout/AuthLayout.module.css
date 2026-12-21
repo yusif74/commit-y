@@ -18,6 +18,8 @@
 .topRight {
   font-size: 0.88rem;
   color: var(--cy-muted);
+  text-align: right;
+  padding-left: 1rem;
 }
 
 .column {

@@ -43,3 +43,7 @@ a.row:hover strong { text-decoration: underline; text-decoration-color: var(--cy
   gap: 1rem; padding: 0.8rem 0; font-size: 0.92rem;
 }
 .statRow .meta { margin: 0; white-space: nowrap; }
+
+.row > span:first-child, .statRow > span:first-child, .chapterRow > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 575.98px) { .hero { padding: 1.3rem 1.2rem 1.4rem; } .card { padding: 1.1rem; } }

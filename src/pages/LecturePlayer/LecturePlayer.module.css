@@ -16,7 +16,7 @@
   position: absolute; bottom: 0.8rem; left: 0; right: 0; text-align: center;
   color: #7c7e73; font-size: 0.72rem; margin: 0; padding: 0 1rem;
 }
-.seekTrack { height: 5px; background: #33342c; cursor: pointer; }
+.seekTrack { height: 14px; background: #33342c; cursor: pointer; }
 .seekFill { height: 100%; background: var(--cy-lime); }
 .playerFooter {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -52,3 +52,5 @@
   font-weight: 700; border-bottom: 2px solid var(--cy-ink);
 }
 .finishButton:hover { border-bottom-color: var(--cy-lime-dark); }
+
+.row > span:first-child, .statRow > span:first-child, .chapterRow > span:first-child { min-width: 0; overflow-wrap: anywhere; }

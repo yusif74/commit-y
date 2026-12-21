@@ -27,3 +27,5 @@
 .row .meta { margin: 0; white-space: nowrap; }
 a.row:hover { color: var(--cy-ink); }
 a.row:hover span:first-child { text-decoration: underline; text-decoration-color: var(--cy-lime); text-decoration-thickness: 2px; }
+
+.row > span:first-child, .statRow > span:first-child, .chapterRow > span:first-child { min-width: 0; overflow-wrap: anywhere; }
