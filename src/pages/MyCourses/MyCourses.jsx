@@ -15,7 +15,7 @@ function MyCourses() {
             >
               <div className="d-flex justify-content-between align-items-start gap-2">
                 <p className={styles.meta}>
-                  {course.term} · {course.lectures.length} lectures
+                  {course.lectures.length} lectures
                 </p>
                 <span className={styles.badge}>{course.status}</span>
               </div>

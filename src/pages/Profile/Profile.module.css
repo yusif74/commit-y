@@ -14,7 +14,7 @@
 }
 .email { color: var(--cy-muted); font-size: 0.92rem; margin-bottom: 0.8rem; overflow-wrap: anywhere; }
 .track { color: var(--cy-ink-soft); font-size: 0.9rem; margin: 0.9rem 0 0; }
-.termLabel { margin-top: 1.6rem; }
+.coursesLabel { margin-top: 1.6rem; }
 .joined { color: var(--cy-muted); font-size: 0.85rem; margin: 1.1rem 0 0; }
 
 .field { margin-bottom: 1.35rem; }

@@ -15,7 +15,7 @@ const profile = {
   email: 'youssef@example.com',
   phone: '0100 123 4567',
   status: 'Approved · student',
-  track: 'Front-end track · Term 1',
+  track: 'Front-end track',
   joinedLabel: 'Student since 12 Jan 2026',
   lecturesWatched: 11,
 }
@@ -38,7 +38,7 @@ const validationSchema = Yup.object({
 const accountRows = [
   { label: 'Account status', value: 'Approved' },
   { label: 'Joined', value: '12 Jan 2026' },
-  { label: 'Courses this term', value: String(courses.length) },
+  { label: 'Courses enrolled', value: String(courses.length) },
   { label: 'Lectures watched', value: String(profile.lecturesWatched) },
 ]
 
@@ -75,7 +75,7 @@ function Profile() {
     <>
       <div className={shared.pageHead}>
         <h1 className={shared.pageTitle}>Profile</h1>
-        <p className={shared.pageSub}>Your account details and progress this term.</p>
+        <p className={shared.pageSub}>Your account details and course progress.</p>
       </div>
 
       <div className="row g-3">
@@ -89,7 +89,7 @@ function Profile() {
             <span className={`${shared.badge} ${shared.badgeDue}`}>{profile.status}</span>
             <p className={styles.track}>{profile.track}</p>
 
-            <h3 className={`${shared.sectionLabel} ${styles.termLabel}`}>This term</h3>
+            <h3 className={`${shared.sectionLabel} ${styles.coursesLabel}`}>My courses</h3>
             <ul className={shared.list}>
               {courses.map((course) => (
                 <li key={course.id} className={shared.row}>

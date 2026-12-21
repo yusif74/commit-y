@@ -15,17 +15,17 @@ const courses = [
   {
     name: 'JavaScript Fundamentals',
     detail: 'Variables, functions, arrays and the DOM — the language first, properly.',
-    meta: 'Term 1 · Beginner',
+    meta: 'Beginner',
   },
   {
     name: 'Front-End with React',
     detail: 'Components, props, state and routing, built the way real apps are built.',
-    meta: 'Term 1 · Intermediate',
+    meta: 'Front-end · Intermediate',
   },
   {
     name: 'Back-End with Node & Express',
     detail: 'APIs, databases and authentication, from your first server to deployment.',
-    meta: 'Term 2 · Intermediate',
+    meta: 'Back-end · Intermediate',
   },
 ]
 
@@ -96,7 +96,7 @@ function Landing({ section }) {
               <div className="col-lg-7">
                 <p className={styles.panelText}>
                   I build web applications for a living and teach them to a
-                  classroom of students every term. Everything on this
+                  classroom of students in every course. Everything on this
                   platform is the material I actually use, in the order I
                   actually teach it.
                 </p>
@@ -138,7 +138,7 @@ function Landing({ section }) {
           <p className="eyebrow">Commit-Y</p>
           <h2 className={styles.ctaTitle}>Start where you are.</h2>
           <p className={styles.ctaText}>
-            Term 1 is open. Accounts are approved by me, usually within a day.
+            Courses are open. Accounts are approved by me, usually within a day.
           </p>
           <div className="d-flex flex-wrap justify-content-center align-items-center gap-4 mt-4">
             <Link to="/signup" className="btn btn-lime">

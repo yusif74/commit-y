@@ -18,7 +18,6 @@ export const courses = [
     id: 'javascript-fundamentals',
     code: 'JS-101',
     title: 'JavaScript Fundamentals',
-    term: 'Term 1',
     description:
       'The language properly: scope, the event loop, promises and error handling.',
     longDescription:
@@ -34,8 +33,8 @@ export const courses = [
       { label: 'Quizzes taken', value: '3 of 6' },
     ],
     materials: [
-      { label: 'Course notes — term 1', type: 'PDF' },
-      { label: 'Starter files — week 4', type: 'ZIP' },
+      { label: 'Course notes', type: 'PDF' },
+      { label: 'Starter files', type: 'ZIP' },
     ],
     lectures: [
       lecture(1, 'How JavaScript runs', 18, 'done', { watchedLabel: 'watched 12 Jan' }),
@@ -54,7 +53,7 @@ export const courses = [
           { title: 'Promises', time: '08:40', seconds: 520 },
           { title: 'await, step by step', time: '13:25', seconds: 805 },
           { title: 'The event loop', time: '18:02', seconds: 1082 },
-          { title: 'What to practise this week', time: '22:10', seconds: 1330 },
+          { title: 'What to practise next', time: '22:10', seconds: 1330 },
         ],
         materials: [
           { label: 'Code from this lecture', type: 'ZIP' },
@@ -73,7 +72,6 @@ export const courses = [
     id: 'front-end-development',
     code: 'FE-102',
     title: 'Front-End Development',
-    term: 'Term 1',
     description:
       'HTML, CSS and the browser, from the first page to a finished, responsive product.',
     longDescription:
@@ -89,8 +87,8 @@ export const courses = [
       { label: 'Quizzes taken', value: '2 of 6' },
     ],
     materials: [
-      { label: 'Course notes — term 1', type: 'PDF' },
-      { label: 'Starter files — week 4', type: 'ZIP' },
+      { label: 'Course notes', type: 'PDF' },
+      { label: 'Starter files', type: 'ZIP' },
     ],
     lectures: [
       lecture(1, 'How the web works', 20, 'done', { watchedLabel: 'watched 13 Jan' }),
@@ -111,11 +109,10 @@ export const courses = [
     id: 'node-js-and-express',
     code: 'BE-201',
     title: 'Node.js and Express',
-    term: 'Term 2',
     description:
       'APIs, databases and deployment, with a real project running by the last lecture.',
     longDescription:
-      'APIs, databases and deployment, with a real project running by the last lecture. The outline below is what Term 2 will cover.',
+      'APIs, databases and deployment, with a real project running by the last lecture. The outline below is what this course will cover.',
     status: 'Starts 6 Apr',
     progressPercent: 0,
     completedLectures: 0,
@@ -126,7 +123,7 @@ export const courses = [
       { label: 'Assignments graded', value: '0 of 4' },
       { label: 'Quizzes taken', value: '0 of 6' },
     ],
-    materials: [{ label: 'Course outline — term 2', type: 'PDF' }],
+    materials: [{ label: 'Course outline', type: 'PDF' }],
     lectures: [
       lecture(1, 'Node.js and the runtime', 22, 'next'),
       lecture(2, 'Modules and npm', 24, 'locked'),

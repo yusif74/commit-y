@@ -308,7 +308,7 @@ export const quizzes = [
     score: null,
     attemptsLabel: 'Opens Fri 8 May',
     metaLabel: 'Opens Fri 8 May',
-    description: 'Everything from the term, in one sitting.',
+    description: 'Everything from the course, in one sitting.',
     opensLabel: 'Fri 8 May, 09:00',
     closesLabel: 'Sun 10 May, 23:59',
     questions: promiseQuestions,
@@ -319,7 +319,6 @@ export const courseGrades = [
   {
     courseId: 'javascript-fundamentals',
     courseTitle: 'JavaScript Fundamentals',
-    term: 'Term 1',
     overall: 89,
     letter: 'B+',
     lecturesLabel: '7 of 12 lectures',
@@ -335,7 +334,6 @@ export const courseGrades = [
   {
     courseId: 'front-end-development',
     courseTitle: 'Front-End Development',
-    term: 'Term 1',
     overall: 92,
     letter: 'A-',
     lecturesLabel: '4 of 12 lectures',
@@ -350,7 +348,6 @@ export const courseGrades = [
   {
     courseId: 'node-js-and-express',
     courseTitle: 'Node.js and Express',
-    term: 'Term 2',
     overall: null,
     letter: '—',
     lecturesLabel: 'Not started',

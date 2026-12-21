@@ -9,7 +9,7 @@ function Grades() {
       <div className={styles.pageHead}>
         <h1 className={styles.pageTitle}>My grades</h1>
         <p className={styles.pageSub}>
-          Term 1 · JavaScript Fundamentals and Front-End Development
+          Your courses, graded as you go.
         </p>
       </div>
 
@@ -23,7 +23,7 @@ function Grades() {
             >
               <div className="d-flex justify-content-between align-items-start gap-2">
                 <p className={styles.meta}>
-                  {course.term} · {course.lecturesLabel}
+                  {course.lecturesLabel}
                 </p>
                 <span className={styles.badge}>{course.letter}</span>
               </div>

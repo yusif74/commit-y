@@ -12,7 +12,7 @@ function GradeDetail() {
   return (
     <>
       <div className={styles.pageHead}>
-        <p className={styles.meta}>Grades · {course.term}</p>
+        <p className={styles.meta}>Grades</p>
         <h1 className={styles.pageTitle}>{course.courseTitle}</h1>
         <p className={styles.pageSub}>
           {course.lecturesLabel}
@@ -43,7 +43,7 @@ function GradeDetail() {
             </ul>
             <p className={`${styles.bodyText} mt-3 mb-0`}>
               How the course grade is built: assignments and quizzes count equally,
-              and graded work stays here for the whole term.
+              and graded work stays here.
             </p>
           </section>
         </div>

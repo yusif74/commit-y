@@ -40,7 +40,6 @@ function StudentLayout() {
               ))}
             </nav>
             <div className="ms-auto d-flex align-items-center gap-2">
-              <span className={`${styles.date} d-none d-lg-inline`}>Mon 21 Dec · Week 4</span>
               <Link to="/student/profile" className={styles.avatar} aria-label="Profile">
                 YS
               </Link>

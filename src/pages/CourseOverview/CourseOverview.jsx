@@ -22,7 +22,7 @@ function CourseOverview() {
         <div className="d-flex justify-content-between gap-3">
           <p className={styles.eyebrow}>Course</p>
           <p className={styles.heroMeta}>
-            {course.term} · {course.lectures.length} lectures · {course.progressPercent}% complete
+            {course.lectures.length} lectures · {course.progressPercent}% complete
           </p>
         </div>
         <h1 className={styles.title}>{course.title}</h1>
