@@ -224,3 +224,145 @@ textarea.input { resize: vertical; min-height: 5rem; }
 }
 .previewCorrect { border-color: var(--cy-lime); background: var(--cy-bg-soft); color: var(--cy-ink); }
 .reqList { margin: 0; padding-inline-start: 1.1rem; color: var(--cy-ink-soft); line-height: 1.65; }
+
+/* Toolbar: search + quiet actions above a grouped list. */
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+.searchWrap {
+  display: flex; align-items: center; gap: 0.55rem; flex: 1 1 14rem;
+  min-width: 0; max-width: 24rem; border: 1px solid var(--cy-line);
+  border-radius: 999px; background: #fbfaf6; padding: 0.45rem 1rem;
+  color: var(--cy-muted); transition: border-color 0.15s ease;
+}
+.searchWrap:focus-within { border-color: var(--cy-lime-dark); color: var(--cy-ink); }
+.searchInput {
+  flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
+  font-size: 0.92rem; color: var(--cy-ink); padding: 0;
+}
+.headActions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.primaryBtn, .quietBtn, .smallBtn { text-decoration: none; }
+.primaryBtn:disabled, .quietBtn:disabled, .smallBtn:disabled {
+  opacity: 0.45; cursor: not-allowed;
+}
+.quietBtn:disabled:hover, .smallBtn:disabled:hover {
+  color: var(--cy-ink-soft); border-color: var(--cy-line);
+}
+
+/* On/off switch rows (certificate, notify, shuffle, publish/lock). */
+.toggleRow {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; padding: 0.7rem 0;
+}
+.toggleRow + .toggleRow { border-top: 1px solid var(--cy-line); }
+.toggleText { min-width: 0; }
+.toggleLabel { display: block; font-weight: 550; font-size: 0.94rem; color: var(--cy-ink); }
+.toggleHint { display: block; color: var(--cy-muted); font-size: 0.82rem; margin-top: 0.1rem; }
+.switch { position: relative; flex: none; width: 44px; height: 24px; cursor: pointer; }
+.switch input {
+  position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer;
+}
+.switchTrack {
+  position: absolute; inset: 0; border-radius: 999px;
+  background: #e4e0d2; border: 1px solid var(--cy-line);
+  transition: background 0.15s ease, border-color 0.15s ease;
+  pointer-events: none;
+}
+.switchTrack::after {
+  content: ''; position: absolute; top: 2px; inset-inline-start: 2px;
+  width: 18px; height: 18px; border-radius: 50%; background: #fbfaf6;
+  border: 1px solid var(--cy-line); transition: transform 0.15s ease;
+}
+.switch input:checked + .switchTrack { background: var(--cy-lime); border-color: var(--cy-lime-dark); }
+.switch input:checked + .switchTrack::after { transform: translateX(20px); }
+.switch input:focus-visible + .switchTrack { outline: 2px solid var(--cy-ink); outline-offset: 3px; }
+.switch input:disabled + .switchTrack { opacity: 0.45; }
+
+/* Lecture rows in course detail: whole main area opens edit, with
+   separate up/down reorder controls that never flip background. */
+.lectureRow {
+  display: flex; align-items: center; gap: 0.85rem;
+  background: #fbfaf6; border: 1px solid var(--cy-line); border-radius: 12px;
+  padding: 0.6rem 0.9rem;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.lectureRow:hover, .lectureRow:focus-within {
+  background: var(--cy-bg-soft); border-color: var(--cy-lime);
+  box-shadow: 0 0 0 1px var(--cy-lime);
+}
+.lectureMain {
+  display: flex; align-items: center; gap: 0.85rem; flex: 1; min-width: 0;
+  color: inherit; text-decoration: none;
+}
+.lectureMain:hover, .lectureMain:focus-visible { color: inherit; text-decoration: none; }
+.lectureMain:focus-visible { outline: 2px solid var(--cy-ink); outline-offset: 3px; border-radius: 8px; }
+.reorderBtns { display: flex; flex-direction: column; gap: 0.2rem; flex: none; }
+.reorderBtn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 22px; border: 1px solid var(--cy-line);
+  border-radius: 7px; background: transparent; color: var(--cy-ink-soft);
+  font-size: 0.68rem; cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.reorderBtn:hover, .reorderBtn:focus-visible {
+  background: transparent; color: var(--cy-ink); border-color: var(--cy-lime-dark);
+}
+.reorderBtn:focus-visible { outline: 2px solid var(--cy-ink); outline-offset: 2px; }
+.reorderBtn:disabled { opacity: 0.35; cursor: not-allowed; }
+.reorderBtn:disabled:hover { color: var(--cy-ink-soft); border-color: var(--cy-line); }
+@media (max-width: 575.98px) {
+  .lectureRow { padding: 0.65rem 0.8rem; }
+  .lectureMain { flex-wrap: wrap; }
+  .searchWrap { max-width: none; }
+}
+
+/* Cover image picker + preview. */
+.coverPreview {
+  display: block; width: 100%; max-width: 22rem; aspect-ratio: 16 / 9;
+  object-fit: cover; border-radius: 12px; border: 1px solid var(--cy-line);
+  margin-bottom: 0.6rem; background: var(--cy-bg-soft);
+}
+.coverThumb {
+  width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+  border-radius: 12px; border: 1px solid var(--cy-line);
+  display: block; margin-bottom: 0.9rem; background: var(--cy-bg-soft);
+}
+
+/* Attached resource files. */
+.fileList { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.fileRow {
+  display: flex; align-items: center; gap: 0.7rem; min-width: 0;
+  border: 1px solid var(--cy-line); border-radius: 10px;
+  background: #fbfaf6; padding: 0.5rem 0.8rem; font-size: 0.9rem;
+}
+.fileRow i { color: var(--cy-muted); flex: none; }
+.fileName { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--cy-ink); }
+.fileSize { flex: none; color: var(--cy-muted); font-size: 0.8rem; white-space: nowrap; }
+.fileRemove {
+  flex: none; border: 0; background: transparent; padding: 0.2rem;
+  color: var(--cy-muted); font-size: 0.85rem; cursor: pointer;
+}
+.fileRemove:hover, .fileRemove:focus-visible { color: var(--cy-ink); background: transparent; }
+
+/* Grade weights + rubric score inputs. */
+.weightTotal { font-size: 0.88rem; color: var(--cy-muted); margin: 0.2rem 0 0; }
+.weightTotalBad { color: #b3261e; font-weight: 600; }
+.rubricRow {
+  display: flex; align-items: center; gap: 0.8rem; padding: 0.55rem 0;
+}
+.rubricRow + .rubricRow { border-top: 1px solid var(--cy-line); }
+.rubricLabel { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rubricInput {
+  width: 5.5rem; flex: none; text-align: end; background: transparent;
+  border: 0; border-bottom: 1px solid var(--cy-line); border-radius: 0;
+  padding: 0.35rem 0 0.45rem; font-size: 0.98rem; color: var(--cy-ink); outline: none;
+}
+.rubricInput:focus { border-bottom-color: var(--cy-ink); }
+.rubricMax { flex: none; color: var(--cy-muted); font-size: 0.85rem; white-space: nowrap; }
+.totalRow {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 1rem; border-top: 1px solid var(--cy-line);
+  padding-top: 0.8rem; margin-top: 0.4rem; font-weight: 600;
+}
+.draftBadge { margin-inline-start: 0.5rem; }

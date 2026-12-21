@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
-import { courseGrades } from '../../data/studentWork.js'
+import { courseGrades, gradeWeights } from '../../data/studentWork.js'
 import BackButton from '../../components/BackButton/BackButton.jsx'
 import EmptyState from '../../components/EmptyState/EmptyState.jsx'
 import styles from '../studentShared.module.css'
+import grades from './Grades.module.css'
 
 function Grades() {
   return (
@@ -56,6 +57,32 @@ function Grades() {
         ))}
       </div>
       )}
+
+      <section
+        className={`${styles.card} ${grades.weightsCard}`}
+        aria-label="How your course grade is built"
+      >
+        <h2 className={styles.sectionLabel}>How your course grade is built</h2>
+        <p className={grades.weightsIntro}>
+          Every course grade is made of the same three parts:
+        </p>
+        <div className={grades.weightsGrid}>
+          {gradeWeights.map((part) => (
+            <div className={grades.weightBox} key={part.label}>
+              <p className={grades.weightValue}>{part.weight}%</p>
+              <div>
+                <p className={grades.weightLabel}>{part.label}</p>
+                <p className={grades.weightDetail}>{part.detail}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className={grades.weightsNote}>
+          The overall on each course reflects the work graded so far. It settles
+          into the final grade as the remaining assignments, quizzes and lectures
+          are completed and marked.
+        </p>
+      </section>
 
       <div className={styles.backRow}>
         <BackButton />

@@ -1,4 +1,4 @@
-.headerCard { text-align: left; }
+.headerCard { text-align: left; height: auto; }
 .panel { height: auto; }
 
 .avatar {
@@ -48,3 +48,31 @@
   font-size: 0.9rem; color: var(--cy-ink-soft); margin-bottom: 1.35rem;
 }
 .saved i { color: var(--cy-lime-dark); }
+
+.sessionNote {
+  color: var(--cy-muted); font-size: 0.85rem; line-height: 1.55;
+  margin: 1rem 0 0;
+}
+
+.notifyIntro { color: var(--cy-ink-soft); font-size: 0.92rem; line-height: 1.55; margin: 0 0 0.6rem; overflow-wrap: anywhere; }
+.notifyRow {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 1rem; padding: 0.9rem 0;
+}
+.notifyText { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.notifyLabel { font-size: 0.95rem; font-weight: 550; }
+.notifyText small { color: var(--cy-muted); font-size: 0.83rem; line-height: 1.45; }
+.toggle {
+  flex: none; width: 48px; height: 28px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--cy-line); background: var(--cy-bg-soft);
+  padding: 3px; display: inline-flex; align-items: center;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.toggleKnob {
+  width: 20px; height: 20px; border-radius: 50%; background: #fff;
+  border: 1px solid var(--cy-line);
+  transition: transform 0.15s ease;
+}
+.toggleOn { background: var(--cy-lime); border-color: var(--cy-lime); }
+.toggleOn .toggleKnob { transform: translateX(20px); border-color: var(--cy-lime-dark); }
+.toggle:focus-visible { outline: 2px solid var(--cy-ink); outline-offset: 3px; }

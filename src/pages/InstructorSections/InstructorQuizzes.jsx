@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { FieldArray, FormikProvider, getIn, useFormik } from 'formik'
 import * as Yup from 'yup'
 import { instructorQuizzes, instructorCourses } from '../../data/instructor.js'
+import { downloadCsv } from '../../utils/csv.js'
 import BackButton from '../../components/BackButton/BackButton.jsx'
 import EmptyState from '../../components/EmptyState/EmptyState.jsx'
 import shared from '../studentShared.module.css'
@@ -40,6 +41,47 @@ function mergeItem(base, location) {
       : [...items, updated]
   }
   return items
+}
+
+const gradeReleaseLabels = {
+  immediately: 'Immediately after submitting',
+  'after-close': 'After the quiz closes',
+  manual: 'Manually, when you release them',
+}
+
+function formatCloseDate(closeDate) {
+  if (!closeDate) return ''
+  const date = new Date(closeDate)
+  if (Number.isNaN(date.getTime())) return closeDate
+  return date.toLocaleString('en-GB', {
+    weekday: 'short', day: 'numeric', month: 'short',
+    hour: '2-digit', minute: '2-digit',
+  })
+}
+
+function initials(name) {
+  return name.split(' ').map((part) => part[0]).slice(0, 2).join('')
+}
+
+function Toggle({ id, label, hint, checked, onChange }) {
+  return (
+    <div className={styles.toggleRow}>
+      <span className={styles.toggleText}>
+        <label htmlFor={id} className={styles.toggleLabel}>{label}</label>
+        {hint && <span className={styles.toggleHint}>{hint}</span>}
+      </span>
+      <span className={styles.switch}>
+        <input
+          id={id}
+          type="checkbox"
+          role="switch"
+          checked={checked}
+          onChange={(event) => onChange(event.target.checked)}
+        />
+        <span className={styles.switchTrack} aria-hidden="true" />
+      </span>
+    </div>
+  )
 }
 
 export function InstructorQuizzes() {
@@ -140,6 +182,29 @@ export function InstructorQuizDetail() {
     )
   }
 
+  const recentAttempts = quiz.recentAttempts || []
+
+  function exportMarks() {
+    // Real CSV download of this quiz's marks from the mock attempts.
+    // TODO: fetch marks with axios once the backend is ready, e.g.
+    // const { data } = await axios.get(`/instructor/quizzes/${quiz.id}/marks`)
+    downloadCsv(
+      `${quiz.id}-marks.csv`,
+      ['Student', 'Email', 'Quiz', 'Course', 'Score', 'Max score', 'Attempt', 'Status', 'Submitted'],
+      recentAttempts.map((attempt) => [
+        attempt.studentName,
+        attempt.email || '',
+        quiz.title,
+        quiz.courseTitle,
+        attempt.score ?? '',
+        attempt.maxScore ?? '',
+        attempt.attemptNumber ?? '',
+        attempt.status || '',
+        attempt.submittedLabel || '',
+      ]),
+    )
+  }
+
   const totalPoints = quiz.questions.reduce(
     (sum, question) => sum + (Number(question.points) || 0),
     0,
@@ -154,21 +219,74 @@ export function InstructorQuizDetail() {
             {quiz.courseTitle} · {quiz.questions.length} questions ·{' '}
             {quiz.durationMin} min · pass {quiz.passScore}% · {totalPoints}{' '}
             points · {quiz.attempts ?? 0} attempts · {quiz.status}
-            {quiz.closesLabel ? ` · ${quiz.closesLabel}` : ''}
+            {quiz.closeDate
+              ? ` · closes ${formatCloseDate(quiz.closeDate)}`
+              : quiz.closesLabel
+                ? ` · ${quiz.closesLabel}`
+                : ''}
           </p>
         </div>
-        <Link
-          to={`/instructor/quizzes/${quiz.id}/edit`}
-          state={{ item: quiz }}
-          className={styles.primaryBtn}
-        >
-          Edit quiz <span aria-hidden="true">→</span>
-        </Link>
+        <div className={styles.headActions}>
+          <button type="button" className={styles.quietBtn} onClick={exportMarks}>
+            <i className="fa-solid fa-download" aria-hidden="true" /> Export marks
+          </button>
+          <Link
+            to={`/instructor/quizzes/${quiz.id}/edit`}
+            state={{ item: quiz }}
+            className={styles.primaryBtn}
+          >
+            Edit quiz <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </div>
 
       {location.state?.notice && (
         <p className={styles.notice} role="status">{location.state.notice}</p>
       )}
+
+      <div className="row g-3 g-md-4 mb-3 mb-md-4">
+        <div className="col-12 col-lg-5">
+          <section className={`${shared.card} ${styles.panel}`}>
+            <h2 className={styles.panelTitle}>Quiz settings</h2>
+            <ul className={shared.list}>
+              <li className={shared.row}><span>Attempts allowed</span><span className={styles.studentMeta}>{quiz.attemptsAllowed ?? 1}</span></li>
+              <li className={shared.row}><span>Shuffle questions</span><span className={styles.studentMeta}>{quiz.shuffleQuestions ? 'On' : 'Off'}</span></li>
+              <li className={shared.row}><span>Shuffle options</span><span className={styles.studentMeta}>{quiz.shuffleOptions ? 'On' : 'Off'}</span></li>
+              <li className={shared.row}><span>Closes</span><span className={styles.studentMeta}>{quiz.closeDate ? formatCloseDate(quiz.closeDate) : '—'}</span></li>
+              <li className={shared.row}><span>Grades released</span><span className={styles.studentMeta}>{gradeReleaseLabels[quiz.gradeRelease] || 'Immediately after submitting'}</span></li>
+            </ul>
+          </section>
+        </div>
+        <div className="col-12 col-lg-7">
+          <section className={`${shared.card} ${styles.panel}`}>
+            <h2 className={styles.panelTitle}>Recent attempts</h2>
+            {recentAttempts.length === 0 ? (
+              <p className={shared.bodyText}>No attempts yet. They will appear here as students submit.</p>
+            ) : (
+              <ul className={styles.studentList}>
+                {recentAttempts.map((attempt) => (
+                  <li key={attempt.id} className={styles.gradeRow}>
+                    <span className={styles.miniAvatar} aria-hidden="true">
+                      {initials(attempt.studentName)}
+                    </span>
+                    <span className={styles.studentInfo}>
+                      <span className={styles.studentName}>{attempt.studentName}</span>
+                      <span className={styles.studentMeta}>
+                        Attempt {attempt.attemptNumber ?? 1} · {attempt.submittedLabel}
+                      </span>
+                    </span>
+                    <span className={styles.gradeOverall}>
+                      {attempt.score}
+                      <span className={styles.studentMeta}> / {attempt.maxScore}</span>
+                    </span>
+                    <span className={shared.badge}>{attempt.status || 'Submitted'}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
 
       <section className={`${shared.card} ${styles.panel}`}>
         <h2 className={styles.panelTitle}>Questions</h2>
@@ -242,6 +360,21 @@ const quizSchema = Yup.object({
     .max(100, 'Pass score cannot be above 100.')
     .required('Enter the pass score.'),
   availableDate: Yup.string().required('Set the date it becomes available.'),
+  closeDate: Yup.string()
+    .required('Set when the quiz closes.')
+    .test('after-available', 'The quiz must close after it becomes available.', function (value) {
+      if (!value || !this.parent.availableDate) return true
+      return new Date(value) > new Date(`${this.parent.availableDate}T00:00:00`)
+    }),
+  attemptsAllowed: Yup.number()
+    .typeError('Enter how many attempts students get.')
+    .integer('Attempts must be a whole number.')
+    .min(1, 'Allow at least 1 attempt.')
+    .max(10, 'That looks like too many attempts.')
+    .required('Enter how many attempts students get.'),
+  gradeRelease: Yup.string()
+    .oneOf(['immediately', 'after-close', 'manual'])
+    .required('Choose when grades are released.'),
   status: Yup.string()
     .oneOf(['Open', 'Closed', 'Draft'])
     .required('Choose a status.'),
@@ -313,6 +446,11 @@ export function InstructorQuizForm() {
       durationMin: existing?.durationMin ?? 20,
       passScore: existing?.passScore ?? 60,
       availableDate: existing?.availableDate || '',
+      closeDate: existing?.closeDate || '',
+      attemptsAllowed: existing?.attemptsAllowed ?? 1,
+      shuffleQuestions: existing?.shuffleQuestions ?? false,
+      shuffleOptions: existing?.shuffleOptions ?? false,
+      gradeRelease: existing?.gradeRelease || 'immediately',
       status: existing?.status || 'Draft',
       questions: existing?.questions?.length
         ? existing.questions.map((question) => ({
@@ -335,7 +473,12 @@ export function InstructorQuizForm() {
         durationMin: Number(values.durationMin),
         passScore: Number(values.passScore),
         availableDate: values.availableDate,
-        closesLabel: existing?.closesLabel || '',
+        closeDate: values.closeDate,
+        closesLabel: '',
+        attemptsAllowed: Number(values.attemptsAllowed),
+        shuffleQuestions: values.shuffleQuestions,
+        shuffleOptions: values.shuffleOptions,
+        gradeRelease: values.gradeRelease,
         attempts: existing?.attempts ?? 0,
         status: values.status,
         questions: values.questions.map((question) => ({
@@ -421,7 +564,43 @@ export function InstructorQuizForm() {
               </div>
             </div>
 
-            <p className={shared.sectionLabel}>Questions</p>
+            <div className="row">
+              <div className="col-12 col-md-4">
+                <Field formik={formik} name="attemptsAllowed" label="Attempts allowed">
+                  <input {...inputProps(formik, 'attemptsAllowed')} type="number" min="1" max="10" />
+                </Field>
+              </div>
+              <div className="col-12 col-md-4">
+                <Field formik={formik} name="closeDate" label="Closes">
+                  <input {...inputProps(formik, 'closeDate')} type="datetime-local" />
+                </Field>
+              </div>
+              <div className="col-12 col-md-4">
+                <Field formik={formik} name="gradeRelease" label="Grades released">
+                  <select {...inputProps(formik, 'gradeRelease')}>
+                    <option value="immediately">Immediately after submitting</option>
+                    <option value="after-close">After the quiz closes</option>
+                    <option value="manual">Manually, when I release them</option>
+                  </select>
+                </Field>
+              </div>
+            </div>
+            <Toggle
+              id="shuffleQuestions"
+              label="Shuffle questions"
+              hint="Every student sees the questions in a different order."
+              checked={formik.values.shuffleQuestions}
+              onChange={(checked) => formik.setFieldValue('shuffleQuestions', checked)}
+            />
+            <Toggle
+              id="shuffleOptions"
+              label="Shuffle options"
+              hint="The answer options move around for every student."
+              checked={formik.values.shuffleOptions}
+              onChange={(checked) => formik.setFieldValue('shuffleOptions', checked)}
+            />
+
+            <p className={`${shared.sectionLabel} mt-4`}>Questions</p>
             <FieldArray name="questions">
               {({ push, remove }) => (
                 <>

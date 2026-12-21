@@ -1,7 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useFormik } from 'formik'
-import * as Yup from 'yup'
 import { gradingSubmissions, gradedSubmissions } from '../../data/instructor.js'
 import BackButton from '../../components/BackButton/BackButton.jsx'
 import EmptyState from '../../components/EmptyState/EmptyState.jsx'
@@ -23,15 +22,20 @@ function initials(name) {
 export function InstructorGrading() {
   const location = useLocation()
   const [tab, setTab] = useState('Waiting')
-  const [waiting, setWaiting] = useState(() =>
-    location.state?.gradedId
-      ? gradingSubmissions.filter((item) => item.id !== location.state.gradedId)
-      : gradingSubmissions,
+  const [waiting] = useState(() => {
+    const gradedIds = new Set([
+      ...(location.state?.gradedIds || []),
+      ...(location.state?.gradedId ? [location.state.gradedId] : []),
+    ])
+    return gradingSubmissions.filter((item) => !gradedIds.has(item.id))
+  })
+  const graded = [
+    ...(location.state?.gradedItems || []),
+    ...(location.state?.gradedItem ? [location.state.gradedItem] : []),
+    ...gradedSubmissions,
+  ].filter(
+    (item, index, items) => items.findIndex((other) => other.id === item.id) === index,
   )
-  void setWaiting
-  const graded = location.state?.gradedItem
-    ? [location.state.gradedItem, ...gradedSubmissions]
-    : gradedSubmissions
   const shown = tab === 'Waiting' ? waiting : graded
   const groups = courseOrder
     .map((course) => ({
@@ -144,38 +148,117 @@ export function InstructorGrading() {
   )
 }
 
-const gradeSchema = Yup.object({
-  score: Yup.number()
-    .typeError('Enter a mark out of 100.')
-    .min(0, 'The mark cannot be below 0.')
-    .max(100, 'The mark cannot be above 100.')
-    .required('Enter a mark out of 100.'),
-  feedback: Yup.string()
-    .trim()
-    .min(5, 'Write a short feedback note.')
-    .required('Write a short feedback note.'),
-})
+function rubricItemsFor(submission) {
+  if (submission.rubricItems?.length > 0) return submission.rubricItems
+  // Fallback for older mock rows that only carry the rubric as text,
+  // e.g. "Routes 40 · errors 30".
+  return (submission.rubric || '')
+    .split('·')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const match = part.match(/^(.*?)\s+(\d+)$/)
+      return match
+        ? { label: match[1], max: Number(match[2]) }
+        : { label: part, max: 0 }
+    })
+}
 
-export function InstructorGradingDetail() {
+function GradingDetailInner() {
   const { submissionId } = useParams()
+  const location = useLocation()
   const navigate = useNavigate()
   const submission = gradingSubmissions.find((item) => item.id === submissionId)
+  const rubricItems = submission ? rubricItemsFor(submission) : []
+  const maxScore =
+    submission?.maxScore ??
+    rubricItems.reduce((sum, item) => sum + item.max, 0) ??
+    100
+  const [notice, setNotice] = useState(location.state?.notice || '')
+  const [draftSaved, setDraftSaved] = useState(false)
+  const submitAction = useRef('save')
 
   const formik = useFormik({
-    initialValues: { score: '', feedback: '' },
-    validationSchema: gradeSchema,
+    initialValues: {
+      rubricScores: rubricItems.map(() => ''),
+      feedback: '',
+    },
+    validate: (values) => {
+      const errors = {}
+      const scoreErrors = rubricItems.map((item, index) => {
+        const raw = values.rubricScores[index]
+        if (raw === '' || raw === null || raw === undefined) {
+          return `Enter a score for ${item.label.toLowerCase()}.`
+        }
+        const score = Number(raw)
+        if (Number.isNaN(score)) return 'Enter a number.'
+        if (score < 0) return 'A score cannot be below 0.'
+        if (score > item.max) return `At most ${item.max} for ${item.label.toLowerCase()}.`
+        return ''
+      })
+      if (scoreErrors.some(Boolean)) errors.rubricScores = scoreErrors
+      const total = values.rubricScores.reduce(
+        (sum, raw) => sum + (Number(raw) || 0),
+        0,
+      )
+      if (total > maxScore) {
+        errors.total = `The total cannot be above ${maxScore}.`
+      }
+      if (values.feedback.trim().length < 5) {
+        errors.feedback = 'Write a short feedback note.'
+      }
+      return errors
+    },
     onSubmit: (values) => {
+      const total = values.rubricScores.reduce(
+        (sum, raw) => sum + (Number(raw) || 0),
+        0,
+      )
+      const gradedItem = {
+        ...submission,
+        score: total,
+        maxScore,
+        rubricScores: rubricItems.map((item, index) => ({
+          label: item.label,
+          score: Number(values.rubricScores[index]),
+          max: item.max,
+        })),
+        feedback: values.feedback.trim(),
+      }
+      const gradedIds = [...(location.state?.gradedIds || []), submission.id]
+      const gradedItems = [...(location.state?.gradedItems || []), gradedItem]
       // TODO: save the mark through the API with axios once the backend is
-      // ready, e.g. await axios.put(`/instructor/grading/${submissionId}`, values)
+      // ready, e.g. await axios.put(`/instructor/grading/${submissionId}`,
+      // { rubricScores: gradedItem.rubricScores, feedback: gradedItem.feedback })
+      if (submitAction.current === 'next') {
+        const remaining = gradingSubmissions.filter(
+          (item) => !gradedIds.includes(item.id),
+        )
+        const currentIndex = gradingSubmissions.findIndex(
+          (item) => item.id === submission.id,
+        )
+        const next =
+          remaining.find(
+            (item) =>
+              gradingSubmissions.findIndex((other) => other.id === item.id) >
+              currentIndex,
+          ) || remaining[0]
+        if (next) {
+          navigate(`/instructor/grading/${next.id}`, {
+            state: {
+              gradedIds,
+              gradedItems,
+              notice: `${submission.studentName} graded ${total} of ${maxScore}. Next submission below.`,
+            },
+          })
+          return
+        }
+      }
       navigate('/instructor/grading', {
         state: {
-          gradedId: submission.id,
-          gradedItem: {
-            ...submission,
-            score: Number(values.score),
-            feedback: values.feedback.trim(),
-          },
-          notice: `${submission.studentName} graded ${values.score} of 100.`,
+          gradedIds,
+          gradedItems,
+          notice: `${submission.studentName} graded ${total} of ${maxScore}.`,
         },
       })
     },
@@ -191,14 +274,48 @@ export function InstructorGradingDetail() {
     )
   }
 
+  const total = formik.values.rubricScores.reduce(
+    (sum, raw) => sum + (Number(raw) || 0),
+    0,
+  )
+  const remainingCount = gradingSubmissions.filter(
+    (item) =>
+      item.id !== submission.id &&
+      !(location.state?.gradedIds || []).includes(item.id),
+  ).length
+
+  function saveDraft() {
+    const invalid = rubricItems.some((item, index) => {
+      const raw = formik.values.rubricScores[index]
+      if (raw === '' || raw === null || raw === undefined) return false
+      const score = Number(raw)
+      return Number.isNaN(score) || score < 0 || score > item.max
+    })
+    if (invalid) {
+      setNotice('Fix the rubric scores first — each one must sit within its maximum.')
+      return
+    }
+    // TODO: save the draft through the API with axios once the backend
+    // is ready, e.g. await axios.put(`/instructor/grading/${submissionId}/draft`,
+    // { rubricScores: formik.values.rubricScores, feedback: formik.values.feedback })
+    // The student does not see a draft.
+    setDraftSaved(true)
+    setNotice('Draft saved. The student does not see it until you save the mark.')
+  }
+
   return (
     <>
       <div className={shared.pageHead}>
         <h1 className={shared.pageTitle}>{submission.studentName}</h1>
         <p className={shared.pageSub}>
           {submission.assignment} · {submission.course} · submitted {submission.submittedLabel}
+          {draftSaved && (
+            <span className={`${shared.badge} ${styles.draftBadge}`}>Draft saved</span>
+          )}
         </p>
       </div>
+
+      {notice && <p className={styles.notice} role="status">{notice}</p>}
 
       <div className="row g-3 g-md-4">
         <div className="col-12 col-lg-5">
@@ -219,25 +336,49 @@ export function InstructorGradingDetail() {
           <section className={`${shared.card} ${styles.panel}`}>
             <h2 className={styles.panelTitle}>Grading</h2>
             <form onSubmit={formik.handleSubmit} noValidate>
-              <div className={styles.field}>
-                <label htmlFor="score" className={styles.label}>Mark out of 100</label>
-                <input
-                  id="score"
-                  name="score"
-                  type="number"
-                  min="0"
-                  max="100"
-                  placeholder="88"
-                  className={`${styles.input} ${formik.touched.score && formik.errors.score ? styles.inputError : ''}`}
-                  value={formik.values.score}
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                />
-                {formik.touched.score && formik.errors.score && (
-                  <p className={styles.error}>{formik.errors.score}</p>
-                )}
+              <p className={shared.sectionLabel}>Rubric scores</p>
+              {rubricItems.map((item, index) => {
+                const error =
+                  formik.touched.rubricScores?.[index] &&
+                  formik.errors.rubricScores?.[index]
+                return (
+                  <div key={item.label}>
+                    <div className={styles.rubricRow}>
+                      <label htmlFor={`rubric-${index}`} className={styles.rubricLabel}>
+                        {item.label}
+                      </label>
+                      <input
+                        id={`rubric-${index}`}
+                        name={`rubricScores.${index}`}
+                        type="number"
+                        min="0"
+                        max={item.max}
+                        placeholder="0"
+                        className={`${styles.rubricInput} ${error ? styles.inputError : ''}`}
+                        value={formik.values.rubricScores[index] ?? ''}
+                        onChange={(event) => {
+                          formik.handleChange(event)
+                          setDraftSaved(false)
+                        }}
+                        onBlur={formik.handleBlur}
+                      />
+                      <span className={styles.rubricMax}>/ {item.max}</span>
+                    </div>
+                    {error && <p className={styles.error}>{error}</p>}
+                  </div>
+                )
+              })}
+              <div className={styles.totalRow}>
+                <span>Total</span>
+                <span>
+                  {total} <span className={shared.meta}>of {maxScore}</span>
+                </span>
               </div>
-              <div className={styles.field}>
+              {formik.submitCount > 0 && formik.errors.total && (
+                <p className={styles.error}>{formik.errors.total}</p>
+              )}
+
+              <div className={`${styles.field} mt-3`}>
                 <label htmlFor="feedback" className={styles.label}>Feedback</label>
                 <textarea
                   id="feedback"
@@ -245,14 +386,36 @@ export function InstructorGradingDetail() {
                   placeholder="What worked, and what to watch next time."
                   className={`${styles.input} ${formik.touched.feedback && formik.errors.feedback ? styles.inputError : ''}`}
                   value={formik.values.feedback}
-                  onChange={formik.handleChange}
+                  onChange={(event) => {
+                    formik.handleChange(event)
+                    setDraftSaved(false)
+                  }}
                   onBlur={formik.handleBlur}
                 />
                 {formik.touched.feedback && formik.errors.feedback && (
                   <p className={styles.error}>{formik.errors.feedback}</p>
                 )}
               </div>
-              <button type="submit" className={styles.primaryBtn}>Save mark</button>
+
+              <div className={styles.actions}>
+                <button type="button" className={styles.quietBtn} onClick={saveDraft}>
+                  Save draft
+                </button>
+                <button
+                  type="submit"
+                  className={styles.quietBtn}
+                  onClick={() => { submitAction.current = 'next' }}
+                >
+                  Save and next{remainingCount > 0 ? ` (${remainingCount} waiting)` : ''}
+                </button>
+                <button
+                  type="submit"
+                  className={styles.primaryBtn}
+                  onClick={() => { submitAction.current = 'save' }}
+                >
+                  Save mark
+                </button>
+              </div>
             </form>
           </section>
         </div>
@@ -264,4 +427,10 @@ export function InstructorGradingDetail() {
       </div>
     </>
   )
+}
+
+// Keyed by submission so "Save and next" starts the next form clean.
+export function InstructorGradingDetail() {
+  const { submissionId } = useParams()
+  return <GradingDetailInner key={submissionId} />
 }

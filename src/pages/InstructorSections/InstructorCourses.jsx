@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useFormik } from 'formik'
 import * as Yup from 'yup'
@@ -29,6 +29,27 @@ function inputProps(formik, name) {
     onChange: formik.handleChange,
     onBlur: formik.handleBlur,
   }
+}
+
+function Toggle({ id, label, hint, checked, onChange }) {
+  return (
+    <div className={styles.toggleRow}>
+      <span className={styles.toggleText}>
+        <label htmlFor={id} className={styles.toggleLabel}>{label}</label>
+        {hint && <span className={styles.toggleHint}>{hint}</span>}
+      </span>
+      <span className={styles.switch}>
+        <input
+          id={id}
+          type="checkbox"
+          role="switch"
+          checked={checked}
+          onChange={(event) => onChange(event.target.checked)}
+        />
+        <span className={styles.switchTrack} aria-hidden="true" />
+      </span>
+    </div>
+  )
 }
 
 // Courses are compact stacked rows grouped by track, a touch bigger
@@ -78,14 +99,38 @@ function videoSourceLabel(lecture) {
   return 'Video link'
 }
 
+function formatScheduled(scheduledAt) {
+  if (!scheduledAt) return ''
+  const date = new Date(scheduledAt)
+  if (Number.isNaN(date.getTime())) return scheduledAt
+  return date.toLocaleString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+function sortLectures(lectures) {
+  return [...lectures].sort(
+    (a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER),
+  )
+}
+
 export function InstructorCourses() {
   const location = useLocation()
-  const [courses, setCourses] = useState(() =>
-    location.state?.newCourse
-      ? [...instructorCourses, location.state.newCourse]
-      : instructorCourses,
-  )
-  void setCourses
+  const [courses] = useState(() => {
+    let items = instructorCourses
+    if (location.state?.newCourse) items = [...items, location.state.newCourse]
+    if (location.state?.updatedCourse) {
+      const updated = location.state.updatedCourse
+      items = items.some((item) => item.id === updated.id)
+        ? items.map((item) => (item.id === updated.id ? updated : item))
+        : [...items, updated]
+    }
+    return items
+  })
   const groups = groupCoursesByTrack(courses)
 
   return (
@@ -128,7 +173,7 @@ export function InstructorCourses() {
                 <li key={course.id}>
                   <Link
                     to={`/instructor/courses/${course.id}`}
-                    state={course.id.startsWith('course-') ? { course } : undefined}
+                    state={{ course }}
                     className={styles.courseRow}
                     aria-label={`Open ${course.title}`}
                   >
@@ -173,14 +218,25 @@ export function InstructorCourseDetail() {
   const { courseId } = useParams()
   const location = useLocation()
   const base =
+    location.state?.updatedCourse ||
     location.state?.course ||
     instructorCourses.find((item) => item.id === courseId)
-  const [lectures, setLectures] = useState(() =>
-    location.state?.newLecture
-      ? [...(base?.lectures || []), location.state.newLecture]
-      : base?.lectures || [],
-  )
-  void setLectures
+  const [lectures, setLectures] = useState(() => {
+    let items = base?.lectures || []
+    if (location.state?.newLecture) {
+      const nextOrder =
+        Math.max(0, ...items.map((lecture) => lecture.order || 0)) + 1
+      items = [...items, { order: nextOrder, ...location.state.newLecture }]
+    }
+    if (location.state?.updatedLecture) {
+      const updated = location.state.updatedLecture
+      items = items.some((lecture) => lecture.id === updated.id)
+        ? items.map((lecture) => (lecture.id === updated.id ? updated : lecture))
+        : [...items, updated]
+    }
+    return sortLectures(items)
+  })
+  const [notice, setNotice] = useState(location.state?.notice || '')
 
   if (!base) {
     return (
@@ -192,6 +248,28 @@ export function InstructorCourseDetail() {
     )
   }
 
+  const courseWithLectures = { ...base, lectures }
+  const weights = base.gradeWeights || { assignments: 40, quizzes: 30, finalProject: 30 }
+  const coverSrc = base.coverImage?.previewUrl || base.coverImage?.url || ''
+
+  function moveLecture(index, direction) {
+    const target = index + direction
+    if (target < 0 || target >= lectures.length) return
+    const next = [...lectures]
+    const [moved] = next.splice(index, 1)
+    next.splice(target, 0, moved)
+    const renumbered = next.map((lecture, position) => ({
+      ...lecture,
+      order: position + 1,
+    }))
+    // TODO: save the new order through the API with axios once the
+    // backend is ready, e.g.
+    // await axios.put(`/instructor/courses/${base.id}/lectures/order`,
+    //   { lectureIds: renumbered.map((lecture) => lecture.id) })
+    setLectures(renumbered)
+    setNotice(`“${moved.title}” moved to position ${target + 1}.`)
+  }
+
   return (
     <>
       <div className={`${shared.pageHead} ${styles.headRow}`}>
@@ -201,47 +279,137 @@ export function InstructorCourseDetail() {
             {base.code} · {base.track} · {base.status} · {base.students} students
           </p>
         </div>
-        <Link
-          to={`/instructor/courses/${base.id}/lectures/new`}
-          state={{ course: base }}
-          className={styles.primaryBtn}
-        >
-          Upload lecture <span aria-hidden="true">→</span>
-        </Link>
+        <div className={styles.headActions}>
+          <Link
+            to={`/instructor/courses/${base.id}/edit`}
+            state={{ course: courseWithLectures }}
+            className={styles.quietBtn}
+          >
+            Edit course
+          </Link>
+          <Link
+            to={`/instructor/courses/${base.id}/lectures/new`}
+            state={{ course: courseWithLectures }}
+            className={styles.primaryBtn}
+          >
+            Upload lecture <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </div>
 
-      {location.state?.notice && (
-        <p className={styles.notice} role="status">{location.state.notice}</p>
-      )}
+      {notice && <p className={styles.notice} role="status">{notice}</p>}
 
       <section className={`${shared.card} ${styles.panel} mb-3 mb-md-4`}>
         <p className={`${shared.bodyText} mb-0`}>{base.summary}</p>
       </section>
 
-      <section className={`${shared.card} ${styles.panel}`}>
-        <h2 className={styles.panelTitle}>Lectures</h2>
-        {lectures.length === 0 ? (
-          <EmptyState
-            icon="fa-solid fa-clapperboard"
-            title="No lectures yet"
-            text="Upload the first lecture and it will appear here."
-          />
-        ) : (
-          <ul className={shared.list}>
-            {lectures.map((lecture, index) => (
-              <li key={lecture.id} className={shared.row}>
-                <span>
-                  {String(index + 1).padStart(2, '0')} · {lecture.title}
+      <div className="row g-3 g-md-4">
+        <div className="col-12 col-lg-8">
+          <section className={`${shared.card} ${styles.panel}`}>
+            <h2 className={styles.panelTitle}>Lectures</h2>
+            <p className={shared.meta}>
+              Open a lecture to edit it. Use the arrows to change the order
+              students see.
+            </p>
+            {lectures.length === 0 ? (
+              <EmptyState
+                icon="fa-solid fa-clapperboard"
+                title="No lectures yet"
+                text="Upload the first lecture and it will appear here."
+              />
+            ) : (
+              <ul className={styles.studentList}>
+                {lectures.map((lecture, index) => (
+                  <li key={lecture.id} className={styles.lectureRow}>
+                    <Link
+                      to={`/instructor/courses/${base.id}/lectures/${lecture.id}/edit`}
+                      state={{ course: courseWithLectures, lecture }}
+                      className={styles.lectureMain}
+                      aria-label={`Edit ${lecture.title}`}
+                    >
+                      <span className={styles.studentInfo}>
+                        <span className={styles.studentName}>
+                          {String(index + 1).padStart(2, '0')} · {lecture.title}
+                        </span>
+                        <span className={styles.studentMeta}>
+                          <i className="fa-regular fa-circle-play" aria-hidden="true" />{' '}
+                          {videoSourceLabel(lecture)} · {lecture.length}
+                          {lecture.resources?.length > 0 &&
+                            ` · ${lecture.resources.length} ${lecture.resources.length === 1 ? 'resource' : 'resources'}`}
+                          {lecture.status === 'Scheduled' && lecture.scheduledAt &&
+                            ` · goes live ${formatScheduled(lecture.scheduledAt)}`}
+                        </span>
+                      </span>
+                      <span
+                        className={`${shared.badge} ${lecture.status === 'Scheduled' ? shared.badgeDue : ''}`}
+                      >
+                        {lecture.status}
+                      </span>
+                    </Link>
+                    <span className={styles.reorderBtns}>
+                      <button
+                        type="button"
+                        className={styles.reorderBtn}
+                        aria-label={`Move ${lecture.title} up`}
+                        disabled={index === 0}
+                        onClick={() => moveLecture(index, -1)}
+                      >
+                        <i className="fa-solid fa-chevron-up" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.reorderBtn}
+                        aria-label={`Move ${lecture.title} down`}
+                        disabled={index === lectures.length - 1}
+                        onClick={() => moveLecture(index, 1)}
+                      >
+                        <i className="fa-solid fa-chevron-down" aria-hidden="true" />
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <div className="col-12 col-lg-4">
+          <section className={`${shared.card} ${styles.panel}`}>
+            <h2 className={styles.panelTitle}>Course settings</h2>
+            {coverSrc ? (
+              <img
+                src={coverSrc}
+                alt={`Cover image for ${base.title}`}
+                className={styles.coverThumb}
+              />
+            ) : (
+              <p className={shared.meta}>
+                No cover image yet — add one from Edit course.
+                {base.coverImage?.name ? ` (${base.coverImage.name})` : ''}
+              </p>
+            )}
+            <p className={shared.sectionLabel}>Grade weights</p>
+            <ul className={shared.list}>
+              <li className={shared.row}><span>Assignments</span><span className={shared.meta}>{weights.assignments}%</span></li>
+              <li className={shared.row}><span>Quizzes</span><span className={shared.meta}>{weights.quizzes}%</span></li>
+              <li className={shared.row}><span>Final project</span><span className={shared.meta}>{weights.finalProject}%</span></li>
+            </ul>
+            <div className={styles.toggleRow}>
+              <span className={styles.toggleText}>
+                <span className={styles.toggleLabel}>Certificate</span>
+                <span className={styles.toggleHint}>
+                  {base.certificateEnabled
+                    ? 'Students get a certificate when they finish.'
+                    : 'No certificate for this course.'}
                 </span>
-                <span className={shared.meta}>
-                  <i className="fa-regular fa-circle-play" aria-hidden="true" />{' '}
-                  {videoSourceLabel(lecture)} · {lecture.length} · {lecture.status}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+              </span>
+              <span className={`${shared.badge} ${base.certificateEnabled ? shared.badgeDue : ''}`}>
+                {base.certificateEnabled ? 'On' : 'Off'}
+              </span>
+            </div>
+          </section>
+        </div>
+      </div>
 
       <div className={shared.backRow}>
         <BackButton to="/instructor/courses" label="Back to courses" />
@@ -250,6 +418,13 @@ export function InstructorCourseDetail() {
     </>
   )
 }
+
+const weightField = (label) =>
+  Yup.number()
+    .typeError(`Enter the ${label} weight.`)
+    .min(0, 'A weight cannot be below 0.')
+    .max(100, 'A weight cannot be above 100.')
+    .required(`Enter the ${label} weight.`)
 
 const courseSchema = Yup.object({
   title: Yup.string().trim().min(3, 'Give the course a title.').required('Give the course a title.'),
@@ -265,16 +440,72 @@ const courseSchema = Yup.object({
   }),
   status: Yup.string().oneOf(['Draft', 'Published']).required(),
   summary: Yup.string().trim().min(10, 'Write a short summary.').required('Write a short summary.'),
-})
+  weightAssignments: weightField('assignments'),
+  weightQuizzes: weightField('quizzes'),
+  weightFinalProject: weightField('final project'),
+  coverFile: Yup.mixed()
+    .nullable()
+    .test('is-image', 'Choose an image file for the cover.', (file) => {
+      if (!file) return true
+      return (
+        (file.type && file.type.startsWith('image/')) ||
+        /\.(png|jpe?g|webp|gif|avif)$/i.test(file.name || '')
+      )
+    }),
+}).test(
+  'weights-sum-100',
+  'Grade weights must add up to 100.',
+  (values) =>
+    Number(values.weightAssignments || 0) +
+      Number(values.weightQuizzes || 0) +
+      Number(values.weightFinalProject || 0) ===
+    100,
+)
 
-export function InstructorCreateCourse() {
+function CourseForm({ existing }) {
   const navigate = useNavigate()
+  const isEdit = Boolean(existing)
+  const knownTrack = existing && knownTrackOrder.concat('UI/UX track').includes(existing.track)
+  const [coverPreview, setCoverPreview] = useState(
+    existing?.coverImage?.previewUrl || existing?.coverImage?.url || '',
+  )
+  const previewRef = useRef('')
+  const submittedRef = useRef(false)
+
+  useEffect(
+    () => () => {
+      // Free the local preview unless it was handed to the detail page.
+      if (previewRef.current && !submittedRef.current) {
+        URL.revokeObjectURL(previewRef.current)
+      }
+    },
+    [],
+  )
+
   const formik = useFormik({
-    initialValues: { title: '', code: '', track: 'Front-end track', customTrack: '', status: 'Draft', summary: '' },
+    initialValues: {
+      title: existing?.title || '',
+      code: existing?.code || '',
+      track: existing ? (knownTrack ? existing.track : 'Other') : 'Front-end track',
+      customTrack:
+        existing && !knownTrack ? existing.track.replace(/\s*track$/i, '') : '',
+      status: existing?.status || 'Draft',
+      summary: existing?.summary || '',
+      weightAssignments: existing?.gradeWeights?.assignments ?? 40,
+      weightQuizzes: existing?.gradeWeights?.quizzes ?? 30,
+      weightFinalProject: existing?.gradeWeights?.finalProject ?? 30,
+      certificateEnabled: existing?.certificateEnabled ?? false,
+      coverFile: null,
+      removeCover: false,
+    },
     validationSchema: courseSchema,
     onSubmit: (values) => {
-      // TODO: create the course through the API with axios once the backend
+      // TODO: save the course through the API with axios once the backend
       // is ready, e.g. await axios.post('/instructor/courses', values)
+      // or await axios.put(`/instructor/courses/${existing.id}`, values).
+      // A chosen cover goes as multipart form data
+      // (body.append('cover', values.coverFile)) — nothing is uploaded
+      // from the front end yet, the preview is local only.
       const custom = values.customTrack.trim()
       const track =
         values.track === 'Other'
@@ -282,27 +513,71 @@ export function InstructorCreateCourse() {
             ? custom
             : `${custom} track`
           : values.track
-      const newCourse = {
-        id: `course-${Date.now()}`,
+      submittedRef.current = true
+      const course = {
+        ...existing,
+        id: existing?.id || `course-${Date.now()}`,
         title: values.title.trim(),
         code: values.code.trim().toUpperCase(),
         track,
         status: values.status,
-        students: 0,
+        students: existing?.students ?? 0,
         summary: values.summary.trim(),
-        lectures: [],
+        lectures: existing?.lectures || [],
+        gradeWeights: {
+          assignments: Number(values.weightAssignments),
+          quizzes: Number(values.weightQuizzes),
+          finalProject: Number(values.weightFinalProject),
+        },
+        certificateEnabled: values.certificateEnabled,
+        coverImage: values.coverFile
+          ? {
+              name: values.coverFile.name,
+              size: values.coverFile.size,
+              previewUrl: coverPreview,
+            }
+          : values.removeCover
+            ? null
+            : existing?.coverImage || null,
       }
-      navigate('/instructor/courses', {
-        state: { newCourse, notice: `${newCourse.title} created as ${newCourse.status.toLowerCase()}.` },
-      })
+      if (isEdit) {
+        navigate(`/instructor/courses/${course.id}`, {
+          state: { updatedCourse: course, notice: `“${course.title}” updated.` },
+        })
+      } else {
+        navigate('/instructor/courses', {
+          state: {
+            newCourse: course,
+            notice: `${course.title} created as ${course.status.toLowerCase()}.`,
+          },
+        })
+      }
     },
   })
+
+  const weightTotal =
+    Number(formik.values.weightAssignments || 0) +
+    Number(formik.values.weightQuizzes || 0) +
+    Number(formik.values.weightFinalProject || 0)
+
+  function pickCover(file) {
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current)
+    previewRef.current = file ? URL.createObjectURL(file) : ''
+    setCoverPreview(previewRef.current)
+    formik.setFieldValue('coverFile', file)
+    formik.setFieldValue('removeCover', false)
+    formik.setFieldTouched('coverFile', true)
+  }
 
   return (
     <>
       <div className={shared.pageHead}>
-        <h1 className={shared.pageTitle}>New course</h1>
-        <p className={shared.pageSub}>Drafts stay hidden until you publish them.</p>
+        <h1 className={shared.pageTitle}>{isEdit ? 'Edit course' : 'New course'}</h1>
+        <p className={shared.pageSub}>
+          {isEdit
+            ? 'Changes show on the course page straight away.'
+            : 'Drafts stay hidden until you publish them.'}
+        </p>
       </div>
       <div className="row g-3">
         <div className="col-12 col-lg-7">
@@ -314,6 +589,58 @@ export function InstructorCreateCourse() {
               <Field formik={formik} name="code" label="Code">
                 <input {...inputProps(formik, 'code')} placeholder="JS-101" />
               </Field>
+              <div className={styles.field}>
+                <span className={styles.label}>Cover image</span>
+                {coverPreview && (
+                  <img
+                    src={coverPreview}
+                    alt="Cover preview"
+                    className={styles.coverPreview}
+                  />
+                )}
+                <label htmlFor="coverFile" className={styles.dropzone}>
+                  <i className="fa-regular fa-image" aria-hidden="true" />
+                  <span>
+                    <strong>
+                      {formik.values.coverFile
+                        ? formik.values.coverFile.name
+                        : coverPreview
+                          ? 'Tap to choose another cover'
+                          : 'Tap to choose a cover image'}
+                    </strong>
+                    <small>
+                      {formik.values.coverFile
+                        ? `${formatFileSize(formik.values.coverFile.size)} · preview only, uploads with the backend`
+                        : 'PNG, JPG or WebP from your device'}
+                    </small>
+                  </span>
+                </label>
+                <input
+                  id="coverFile"
+                  name="coverFile"
+                  type="file"
+                  accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.avif"
+                  className={styles.fileInput}
+                  onChange={(event) =>
+                    pickCover(event.currentTarget.files?.[0] || null)
+                  }
+                />
+                {(formik.values.coverFile || coverPreview) && (
+                  <button
+                    type="button"
+                    className={styles.removeFile}
+                    onClick={() => {
+                      pickCover(null)
+                      formik.setFieldValue('removeCover', true)
+                    }}
+                  >
+                    Remove cover
+                  </button>
+                )}
+                {formik.touched.coverFile && formik.errors.coverFile && (
+                  <p className={styles.error}>{formik.errors.coverFile}</p>
+                )}
+              </div>
               <Field formik={formik} name="track" label="Track">
                 <select {...inputProps(formik, 'track')}>
                   <option>Front-end track</option>
@@ -336,23 +663,101 @@ export function InstructorCreateCourse() {
               <Field formik={formik} name="summary" label="Summary">
                 <textarea {...inputProps(formik, 'summary')} placeholder="What students will build in this course." />
               </Field>
-              <button type="submit" className={styles.primaryBtn}>Save course</button>
+
+              <p className={shared.sectionLabel}>Grade weights</p>
+              <div className="row">
+                <div className="col-12 col-md-4">
+                  <Field formik={formik} name="weightAssignments" label="Assignments %">
+                    <input {...inputProps(formik, 'weightAssignments')} type="number" min="0" max="100" />
+                  </Field>
+                </div>
+                <div className="col-12 col-md-4">
+                  <Field formik={formik} name="weightQuizzes" label="Quizzes %">
+                    <input {...inputProps(formik, 'weightQuizzes')} type="number" min="0" max="100" />
+                  </Field>
+                </div>
+                <div className="col-12 col-md-4">
+                  <Field formik={formik} name="weightFinalProject" label="Final project %">
+                    <input {...inputProps(formik, 'weightFinalProject')} type="number" min="0" max="100" />
+                  </Field>
+                </div>
+              </div>
+              <p
+                className={`${styles.weightTotal} ${weightTotal !== 100 ? styles.weightTotalBad : ''}`}
+                role={weightTotal !== 100 ? 'alert' : undefined}
+              >
+                Total {weightTotal}%{weightTotal !== 100 ? ' — weights must add up to 100.' : ' — adds up to 100.'}
+              </p>
+              {formik.submitCount > 0 && formik.errors[''] && weightTotal === 100 && (
+                <p className={styles.error}>{formik.errors['']}</p>
+              )}
+
+              <Toggle
+                id="certificateEnabled"
+                label="Certificate on completion"
+                hint="Students get a certificate when they finish the course."
+                checked={formik.values.certificateEnabled}
+                onChange={(checked) =>
+                  formik.setFieldValue('certificateEnabled', checked)
+                }
+              />
+
+              <div className={styles.actions}>
+                <button type="submit" className={styles.primaryBtn}>
+                  {isEdit ? 'Save changes' : 'Save course'}
+                </button>
+              </div>
             </form>
           </section>
         </div>
       </div>
       <div className={shared.backRow}>
-        <BackButton to="/instructor/courses" label="Back to courses" />
+        <BackButton
+          to={isEdit ? `/instructor/courses/${existing.id}` : '/instructor/courses'}
+          label={isEdit ? 'Back to course' : 'Back to courses'}
+        />
       </div>
     </>
   )
 }
 
+export function InstructorCreateCourse() {
+  return <CourseForm existing={null} />
+}
+
+export function InstructorEditCourse() {
+  const { courseId } = useParams()
+  const location = useLocation()
+  const existing =
+    location.state?.course ||
+    instructorCourses.find((item) => item.id === courseId)
+  if (!existing) {
+    return (
+      <EmptyState
+        icon="fa-solid fa-book-open"
+        title="Course not found"
+        text="This course is not on your list."
+      />
+    )
+  }
+  return <CourseForm key={existing.id} existing={existing} />
+}
+
 const lectureSchema = Yup.object({
   title: Yup.string().trim().min(3, 'Give the lecture a title.').required('Give the lecture a title.'),
   description: Yup.string().trim().min(10, 'Write a short description.').required('Write a short description.'),
-  length: Yup.string().trim().required('Add the length, like 45 min.'),
-  status: Yup.string().oneOf(['Draft', 'Published']).required(),
+  length: Yup.string().trim().when('status', {
+    is: 'Published',
+    then: (schema) => schema.required('Add the length, like 45 min.'),
+    otherwise: (schema) => schema.notRequired(),
+  }),
+  status: Yup.string().oneOf(['Draft', 'Scheduled', 'Published']).required(),
+  scheduledAt: Yup.string().when('status', {
+    is: 'Scheduled',
+    then: (schema) => schema.required('Pick when this lecture goes live.'),
+    otherwise: (schema) => schema.notRequired(),
+  }),
+  noteForStudents: Yup.string().trim(),
   videoFile: Yup.mixed()
     .nullable()
     .test('is-video', 'Choose a video file (MP4, WebM or MOV).', (file) => {
@@ -376,50 +781,69 @@ const lectureSchema = Yup.object({
 }).test(
   'has-video',
   'Add the lecture video: upload a file or paste a video link.',
-  (values) => Boolean(values.videoFile || values.videoUrl?.trim()),
+  (values) =>
+    Boolean(values.videoFile || values.videoUrl?.trim() || values.keepExistingVideo),
 )
 
-export function InstructorUploadLecture() {
+function LectureForm({ course, existing, expectExisting = false }) {
   const { courseId } = useParams()
-  const location = useLocation()
   const navigate = useNavigate()
-  const course =
-    location.state?.course ||
-    instructorCourses.find((item) => item.id === courseId)
-
+  const isEdit = Boolean(existing)
   const [dragging, setDragging] = useState(false)
   const formik = useFormik({
     initialValues: {
-      title: '', description: '', length: '', status: 'Draft',
-      videoFile: null, videoUrl: '',
+      title: existing?.title || '',
+      description: existing?.description || '',
+      length: existing?.length && existing.length !== '—' ? existing.length : '',
+      status: existing?.status || 'Draft',
+      scheduledAt: existing?.scheduledAt || '',
+      noteForStudents: existing?.noteForStudents || '',
+      notifyStudents: existing?.notifyStudents ?? false,
+      resources: existing?.resources || [],
+      videoFile: null,
+      videoUrl: existing?.videoSource?.type === 'url' ? existing.videoSource.url : '',
+      keepExistingVideo: existing?.videoSource?.type === 'file',
     },
     validationSchema: lectureSchema,
     onSubmit: (values) => {
-      // TODO: send the video with the lecture through the API once the
-      // backend is ready. For a file, post multipart form data, e.g.
+      // TODO: send the lecture through the API once the backend is
+      // ready. For files, post multipart form data, e.g.
       // const body = new FormData()
       // body.append('video', values.videoFile)
+      // values.resources.forEach((file) => body.append('resources', file))
       // await axios.post(`/instructor/courses/${courseId}/lectures`, body)
-      // For a link, send values.videoUrl as JSON instead. Nothing is
-      // uploaded from the front end yet.
-      const newLecture = {
-        id: `lecture-${Date.now()}`,
+      // (or axios.put for an edit). For a link, send values.videoUrl
+      // as JSON instead. Nothing is uploaded from the front end yet.
+      const lecture = {
+        ...existing,
+        id: existing?.id || `lecture-${Date.now()}`,
         title: values.title.trim(),
-        length: values.length.trim(),
+        description: values.description.trim(),
+        length: values.length.trim() || '—',
         status: values.status,
+        scheduledAt: values.status === 'Scheduled' ? values.scheduledAt : '',
+        noteForStudents: values.noteForStudents.trim(),
+        notifyStudents: values.notifyStudents,
+        resources: values.resources.map(({ id, name, size }) => ({ id, name, size })),
         videoSource: values.videoFile
           ? {
               type: 'file',
               name: values.videoFile.name,
               size: values.videoFile.size,
             }
-          : { type: 'url', url: values.videoUrl.trim() },
+          : values.videoUrl.trim()
+            ? { type: 'url', url: values.videoUrl.trim() }
+            : existing?.videoSource,
       }
+      const statusText =
+        lecture.status === 'Scheduled'
+          ? `scheduled for ${formatScheduled(lecture.scheduledAt)}`
+          : lecture.status.toLowerCase()
       navigate(`/instructor/courses/${courseId}`, {
         state: {
           course,
-          newLecture,
-          notice: `“${newLecture.title}” added as ${newLecture.status.toLowerCase()}.`,
+          ...(isEdit ? { updatedLecture: lecture } : { newLecture: lecture }),
+          notice: `“${lecture.title}” ${isEdit ? 'updated' : 'added'} as ${statusText}.`,
         },
       })
     },
@@ -434,13 +858,40 @@ export function InstructorUploadLecture() {
       />
     )
   }
+  if (expectExisting && !existing) {
+    return (
+      <EmptyState
+        icon="fa-solid fa-clapperboard"
+        title="Lecture not found"
+        text="This lecture is not in the course."
+      />
+    )
+  }
+
+  const existingFileName =
+    formik.values.keepExistingVideo && existing?.videoSource?.type === 'file'
+      ? existing.videoSource.name
+      : ''
+
+  function addResources(fileList) {
+    const added = [...fileList].map((file) => ({
+      id: `resource-${Date.now()}-${file.name}`,
+      name: file.name,
+      size: file.size,
+      file,
+    }))
+    if (added.length > 0) {
+      formik.setFieldValue('resources', [...formik.values.resources, ...added])
+    }
+  }
 
   return (
     <>
       <div className={shared.pageHead}>
-        <h1 className={shared.pageTitle}>Upload lecture</h1>
+        <h1 className={shared.pageTitle}>{isEdit ? 'Edit lecture' : 'Upload lecture'}</h1>
         <p className={shared.pageSub}>
-          {course.title} · the lecture stays a draft until you publish it.
+          {course.title} · the lecture stays a draft until you publish or
+          schedule it.
         </p>
       </div>
       <div className="row g-3">
@@ -479,6 +930,11 @@ export function InstructorUploadLecture() {
                       <strong>{formik.values.videoFile.name}</strong>
                       <small>{formatFileSize(formik.values.videoFile.size)} · tap to choose another</small>
                     </span>
+                  ) : existingFileName ? (
+                    <span>
+                      <strong>{existingFileName}</strong>
+                      <small>Current video · tap to replace it</small>
+                    </span>
                   ) : (
                     <span>
                       <strong>Drop the video here, or tap to choose</strong>
@@ -499,11 +955,14 @@ export function InstructorUploadLecture() {
                   }}
                   onBlur={() => formik.setFieldTouched('videoFile', true)}
                 />
-                {formik.values.videoFile && (
+                {(formik.values.videoFile || existingFileName) && (
                   <button
                     type="button"
                     className={styles.removeFile}
-                    onClick={() => formik.setFieldValue('videoFile', null)}
+                    onClick={() => {
+                      formik.setFieldValue('videoFile', null)
+                      formik.setFieldValue('keepExistingVideo', false)
+                    }}
                   >
                     Remove file
                   </button>
@@ -522,16 +981,103 @@ export function InstructorUploadLecture() {
                   placeholder="https://youtube.com/watch?v=…"
                 />
               </Field>
+
+              <div className={styles.field}>
+                <span className={styles.label}>Resources for students</span>
+                <label htmlFor="resourceFiles" className={styles.dropzone}>
+                  <i className="fa-solid fa-paperclip" aria-hidden="true" />
+                  <span>
+                    <strong>Attach files</strong>
+                    <small>Slides, worksheets or code — pick as many as you need</small>
+                  </span>
+                </label>
+                <input
+                  id="resourceFiles"
+                  name="resourceFiles"
+                  type="file"
+                  multiple
+                  className={styles.fileInput}
+                  onChange={(event) => {
+                    addResources(event.currentTarget.files || [])
+                    event.currentTarget.value = ''
+                  }}
+                />
+                {formik.values.resources.length > 0 && (
+                  <ul className={styles.fileList}>
+                    {formik.values.resources.map((resource) => (
+                      <li key={resource.id} className={styles.fileRow}>
+                        <i className="fa-regular fa-file" aria-hidden="true" />
+                        <span className={styles.fileName}>{resource.name}</span>
+                        <span className={styles.fileSize}>{formatFileSize(resource.size)}</span>
+                        <button
+                          type="button"
+                          className={styles.fileRemove}
+                          aria-label={`Remove ${resource.name}`}
+                          onClick={() =>
+                            formik.setFieldValue(
+                              'resources',
+                              formik.values.resources.filter(
+                                (item) => item.id !== resource.id,
+                              ),
+                            )
+                          }
+                        >
+                          <i className="fa-solid fa-xmark" aria-hidden="true" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <Field formik={formik} name="noteForStudents" label="Note for students (optional)">
+                <textarea
+                  {...inputProps(formik, 'noteForStudents')}
+                  placeholder="Try the worksheet before the next lecture."
+                />
+              </Field>
               <Field formik={formik} name="length" label="Length">
                 <input {...inputProps(formik, 'length')} placeholder="45 min" />
               </Field>
-              <Field formik={formik} name="status" label="Visibility">
-                <select {...inputProps(formik, 'status')}>
-                  <option>Draft</option>
-                  <option>Published</option>
-                </select>
-              </Field>
-              <button type="submit" className={styles.primaryBtn}>Save lecture</button>
+              <div className="row">
+                <div className="col-12 col-md-6">
+                  <Field formik={formik} name="status" label="Visibility">
+                    <select {...inputProps(formik, 'status')}>
+                      <option>Draft</option>
+                      <option>Scheduled</option>
+                      <option>Published</option>
+                    </select>
+                  </Field>
+                </div>
+                <div className="col-12 col-md-6">
+                  <Field formik={formik} name="scheduledAt" label="Scheduled publish">
+                    <input
+                      {...inputProps(formik, 'scheduledAt')}
+                      type="datetime-local"
+                      onChange={(event) => {
+                        formik.handleChange(event)
+                        if (event.target.value) {
+                          formik.setFieldValue('status', 'Scheduled')
+                        }
+                      }}
+                    />
+                  </Field>
+                </div>
+              </div>
+              <Toggle
+                id="notifyStudents"
+                label="Notify students"
+                hint="Tell enrolled students when this lecture goes live."
+                checked={formik.values.notifyStudents}
+                onChange={(checked) =>
+                  formik.setFieldValue('notifyStudents', checked)
+                }
+              />
+              <div className={styles.actions}>
+                <button type="submit" className={styles.primaryBtn}>
+                  {isEdit ? 'Save changes' : 'Save lecture'}
+                </button>
+              </div>
             </form>
           </section>
         </div>
@@ -540,5 +1086,29 @@ export function InstructorUploadLecture() {
         <BackButton to={`/instructor/courses/${courseId}`} label="Back to course" />
       </div>
     </>
+  )
+}
+
+export function InstructorUploadLecture() {
+  const { courseId } = useParams()
+  const location = useLocation()
+  const course =
+    location.state?.course ||
+    instructorCourses.find((item) => item.id === courseId)
+  return <LectureForm course={course} existing={null} />
+}
+
+export function InstructorEditLecture() {
+  const { courseId, lectureId } = useParams()
+  const location = useLocation()
+  const course =
+    location.state?.course ||
+    instructorCourses.find((item) => item.id === courseId)
+  const existing =
+    location.state?.lecture ||
+    course?.lectures?.find((lecture) => lecture.id === lectureId) ||
+    null
+  return (
+    <LectureForm key={lectureId} course={course} existing={existing} expectExisting />
   )
 }

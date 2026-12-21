@@ -1,9 +1,16 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import { getQuiz } from '../../data/studentWork.js'
 import BackButton from '../../components/BackButton/BackButton.jsx'
 import styles from '../studentShared.module.css'
 import detail from './QuizDetail.module.css'
+
+function formatClock(totalSeconds) {
+  const safe = Math.max(0, totalSeconds)
+  const minutes = Math.floor(safe / 60)
+  const seconds = safe % 60
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
 
 // Front-end quiz flow: intro -> runner -> result, all local state.
 // TODO: load questions from the API and POST answers once the backend is ready,
@@ -14,6 +21,41 @@ function QuizDetail() {
   const [stage, setStage] = useState('intro') // 'intro' | 'running' | 'result'
   const [current, setCurrent] = useState(0)
   const [answers, setAnswers] = useState({})
+  const [secondsLeft, setSecondsLeft] = useState(null)
+  const [timedOut, setTimedOut] = useState(false)
+  const deadlineRef = useRef(null)
+  const submittedRef = useRef(false)
+
+  // One submit path for the button and the timer. The ref guard makes the
+  // auto-submit at zero happen exactly once, even if effects re-run.
+  const submitQuiz = useCallback((reason) => {
+    if (submittedRef.current) return
+    submittedRef.current = true
+    setTimedOut(reason === 'timeout')
+    setStage('result')
+    // TODO: POST the answers to the API once the backend is ready,
+    // e.g. await axios.post(`/student/quizzes/${quizId}/submit`, { answers })
+  }, [])
+
+  // Countdown runs off a fixed deadline, so moving between questions (or a
+  // slow render) never pauses or stretches it. It only ticks while running.
+  useEffect(() => {
+    if (stage !== 'running') return undefined
+    const tick = () => {
+      if (deadlineRef.current === null) return
+      const remaining = Math.ceil((deadlineRef.current - Date.now()) / 1000)
+      setSecondsLeft(Math.max(0, remaining))
+    }
+    tick()
+    const intervalId = setInterval(tick, 250)
+    return () => clearInterval(intervalId)
+  }, [stage])
+
+  useEffect(() => {
+    if (stage === 'running' && secondsLeft !== null && secondsLeft <= 0) {
+      submitQuiz('timeout')
+    }
+  }, [stage, secondsLeft, submitQuiz])
 
   if (!quiz) return <Navigate to="/student/quizzes" replace />
 
@@ -23,9 +65,19 @@ function QuizDetail() {
   const scorePercent = Math.round((correctCount / questions.length) * 100)
   const canStart = quiz.status === 'Open' || quiz.status === 'Graded'
 
+  const totalSeconds = quiz.durationMin * 60
+  const timeUsedSeconds =
+    secondsLeft === null ? null : Math.max(0, totalSeconds - secondsLeft)
+  const timerWarning = secondsLeft !== null && secondsLeft < 120
+  const timerDanger = secondsLeft !== null && secondsLeft < 30
+
   function start() {
+    submittedRef.current = false
+    setTimedOut(false)
     setAnswers({})
     setCurrent(0)
+    setSecondsLeft(totalSeconds)
+    deadlineRef.current = Date.now() + totalSeconds * 1000
     setStage('running')
   }
 
@@ -47,7 +99,8 @@ function QuizDetail() {
               <p className={styles.sectionLabel}>About this quiz</p>
               <p className={styles.bodyText}>{quiz.description}</p>
               <p className={styles.bodyText}>
-                The timer starts when you open question 1 and does not pause. Answers
+                The timer starts when you open question 1 and does not pause. When
+                it reaches 00:00 your answers are submitted automatically. Answers
                 save as you go, and you can change any answer before you submit.
               </p>
               {canStart ? (
@@ -94,12 +147,32 @@ function QuizDetail() {
         <div className="row g-3">
           <div className="col-12 col-xl-8">
             <section className={styles.card}>
-              <div className="d-flex justify-content-between gap-2">
+              <div className="d-flex flex-wrap justify-content-between align-items-start gap-2">
                 <p className={styles.meta}>
                   Question {current + 1} of {questions.length}
+                  <span className="d-block">
+                    {answeredCount} answered · {questions.length - answeredCount} to
+                    go
+                  </span>
                 </p>
-                <p className={styles.meta}>
-                  {answeredCount} answered · {questions.length - answeredCount} to go
+                <p
+                  className={`${detail.timer} ${
+                    timerDanger
+                      ? detail.timerDanger
+                      : timerWarning
+                        ? detail.timerWarning
+                        : ''
+                  }`}
+                  role="timer"
+                  aria-label={`Time left ${formatClock(secondsLeft ?? totalSeconds)}`}
+                >
+                  <i className="fa-regular fa-clock" aria-hidden="true" />
+                  <span>{formatClock(secondsLeft ?? totalSeconds)}</span>
+                  {timerDanger ? (
+                    <small>Time is almost up</small>
+                  ) : timerWarning ? (
+                    <small>Less than 2 minutes left</small>
+                  ) : null}
                 </p>
               </div>
               <div className={detail.progressTrack} aria-hidden="true">
@@ -149,7 +222,7 @@ function QuizDetail() {
                   <button
                     type="button"
                     className="btn btn-lime"
-                    onClick={() => setStage('result')}
+                    onClick={() => submitQuiz('manual')}
                   >
                     Submit quiz <span aria-hidden="true">→</span>
                   </button>
@@ -172,14 +245,21 @@ function QuizDetail() {
                   </span>
                 </li>
                 <li className={styles.row}>
-                  <span>Time allowed</span>
-                  <span className={styles.meta}>{quiz.durationMin} min</span>
+                  <span>Time left</span>
+                  <span className={styles.meta}>
+                    {formatClock(secondsLeft ?? totalSeconds)} of {quiz.durationMin}{' '}
+                    min
+                  </span>
                 </li>
               </ul>
+              <p className={`${styles.meta} mt-3 mb-0`}>
+                The timer keeps running while you move between questions, and your
+                answers submit automatically at 00:00.
+              </p>
               <button
                 type="button"
                 className={`${detail.navBtn} mt-3`}
-                onClick={() => setStage('result')}
+                onClick={() => submitQuiz('manual')}
               >
                 Submit now
               </button>
@@ -193,6 +273,12 @@ function QuizDetail() {
           <div className="col-12 col-xl-4">
             <section className={styles.card}>
               <p className={styles.sectionLabel}>Result</p>
+              {timedOut && (
+                <p className={detail.timeoutNote} role="status">
+                  <i className="fa-regular fa-clock" aria-hidden="true" /> Time ran
+                  out — your answers were submitted automatically.
+                </p>
+              )}
               <p className={styles.bigScore}>{scorePercent}</p>
               <p className={`${styles.meta} mt-2`}>{quiz.title}</p>
               <ul className={styles.list}>
@@ -208,6 +294,14 @@ function QuizDetail() {
                     {answeredCount} of {questions.length}
                   </span>
                 </li>
+                {timeUsedSeconds !== null && (
+                  <li className={styles.row}>
+                    <span>Time used</span>
+                    <span className={styles.meta}>
+                      {formatClock(timeUsedSeconds)} of {formatClock(totalSeconds)}
+                    </span>
+                  </li>
+                )}
               </ul>
               <button type="button" className={`${detail.navBtn} mt-3`} onClick={start}>
                 Try again

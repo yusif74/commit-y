@@ -21,12 +21,15 @@ import InstructorDashboard from './pages/InstructorDashboard/InstructorDashboard
 import {
   InstructorStudents,
   InstructorStudentDetail,
+  InstructorAddStudent,
 } from './pages/InstructorSections/InstructorStudents.jsx'
 import {
   InstructorCourses,
   InstructorCourseDetail,
   InstructorCreateCourse,
+  InstructorEditCourse,
   InstructorUploadLecture,
+  InstructorEditLecture,
 } from './pages/InstructorSections/InstructorCourses.jsx'
 import {
   InstructorGrading,
@@ -92,6 +95,7 @@ function App() {
           <Route element={<InstructorLayout />}>
             <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
             <Route path="/instructor/students" element={<InstructorStudents />} />
+            <Route path="/instructor/students/new" element={<InstructorAddStudent />} />
             <Route
               path="/instructor/students/:studentId"
               element={<InstructorStudentDetail />}
@@ -103,8 +107,16 @@ function App() {
               element={<InstructorCourseDetail />}
             />
             <Route
+              path="/instructor/courses/:courseId/edit"
+              element={<InstructorEditCourse />}
+            />
+            <Route
               path="/instructor/courses/:courseId/lectures/new"
               element={<InstructorUploadLecture />}
+            />
+            <Route
+              path="/instructor/courses/:courseId/lectures/:lectureId/edit"
+              element={<InstructorEditLecture />}
             />
             <Route path="/instructor/assignments" element={<InstructorAssignments />} />
             <Route

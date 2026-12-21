@@ -8,6 +8,7 @@ import {
   gradingSubmissions,
   gradedSubmissions,
 } from '../../data/instructor.js'
+import { downloadCsv } from '../../utils/csv.js'
 import BackButton from '../../components/BackButton/BackButton.jsx'
 import EmptyState from '../../components/EmptyState/EmptyState.jsx'
 import shared from '../studentShared.module.css'
@@ -164,6 +165,40 @@ export function InstructorAssignmentDetail() {
   const graded = gradedSubmissions.filter(
     (item) => item.assignment === assignment.title,
   )
+  function exportMarks() {
+    // Real CSV download of this assignment's marks from the mock rows;
+    // waiting submissions export with an empty score.
+    // TODO: fetch marks with axios once the backend is ready, e.g.
+    // const { data } = await axios.get(`/instructor/assignments/${assignment.id}/marks`)
+    const marks =
+      assignment.marks?.length > 0
+        ? assignment.marks
+        : [
+            ...graded.map((item) => ({
+              student: item.studentName, email: '', score: item.score,
+              status: 'Graded', submittedLabel: item.submittedLabel,
+            })),
+            ...waiting.map((item) => ({
+              student: item.studentName, email: '', score: null,
+              status: 'Waiting', submittedLabel: item.submittedLabel,
+            })),
+          ]
+    downloadCsv(
+      `${assignment.id}-marks.csv`,
+      ['Student', 'Email', 'Assignment', 'Course', 'Score', 'Max score', 'Status', 'Submitted'],
+      marks.map((mark) => [
+        mark.student,
+        mark.email || '',
+        assignment.title,
+        assignment.courseTitle,
+        mark.score ?? '',
+        assignment.points,
+        mark.status,
+        mark.submittedLabel || '',
+      ]),
+    )
+  }
+
   const requirements = (assignment.requirements || '')
     .split('\n')
     .map((line) => line.trim())
@@ -179,13 +214,18 @@ export function InstructorAssignmentDetail() {
             {assignment.points} points · {assignment.status}
           </p>
         </div>
-        <Link
-          to={`/instructor/assignments/${assignment.id}/edit`}
-          state={{ item: assignment }}
-          className={styles.primaryBtn}
-        >
-          Edit assignment <span aria-hidden="true">→</span>
-        </Link>
+        <div className={styles.headActions}>
+          <button type="button" className={styles.quietBtn} onClick={exportMarks}>
+            <i className="fa-solid fa-download" aria-hidden="true" /> Export marks
+          </button>
+          <Link
+            to={`/instructor/assignments/${assignment.id}/edit`}
+            state={{ item: assignment }}
+            className={styles.primaryBtn}
+          >
+            Edit assignment <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </div>
 
       {location.state?.notice && (

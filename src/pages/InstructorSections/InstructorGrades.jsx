@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { instructorGrades } from '../../data/instructor.js'
+import { downloadCsv } from '../../utils/csv.js'
 import BackButton from '../../components/BackButton/BackButton.jsx'
 import EmptyState from '../../components/EmptyState/EmptyState.jsx'
 import shared from '../studentShared.module.css'
@@ -8,6 +9,27 @@ import styles from './instructorShared.module.css'
 
 function initials(name) {
   return name.split(' ').map((part) => part[0]).slice(0, 2).join('')
+}
+
+function Toggle({ id, label, hint, checked, onChange }) {
+  return (
+    <div className={styles.toggleRow}>
+      <span className={styles.toggleText}>
+        <label htmlFor={id} className={styles.toggleLabel}>{label}</label>
+        {hint && <span className={styles.toggleHint}>{hint}</span>}
+      </span>
+      <span className={styles.switch}>
+        <input
+          id={id}
+          type="checkbox"
+          role="switch"
+          checked={checked}
+          onChange={(event) => onChange(event.target.checked)}
+        />
+        <span className={styles.switchTrack} aria-hidden="true" />
+      </span>
+    </div>
+  )
 }
 
 // One page: pick a course, see its students as small stacked rows —
@@ -23,6 +45,48 @@ export function InstructorGrades({ initialCourseId } = {}) {
     1,
     ...(course?.distribution.map((item) => item.count) ?? []),
   )
+  // Publish/lock state per course, kept locally until the backend lands.
+  const [release, setRelease] = useState(() =>
+    Object.fromEntries(
+      instructorGrades.map((item) => [
+        item.courseId,
+        {
+          published: item.gradesPublished ?? false,
+          locked: item.gradesLocked ?? false,
+        },
+      ]),
+    ),
+  )
+  const courseRelease = course
+    ? release[course.courseId] || { published: false, locked: false }
+    : { published: false, locked: false }
+
+  function updateRelease(patch) {
+    // TODO: save through the API with axios once the backend is ready,
+    // e.g. await axios.patch(`/instructor/grades/${course.courseId}`, patch)
+    setRelease((current) => ({
+      ...current,
+      [course.courseId]: { ...courseRelease, ...patch },
+    }))
+  }
+
+  function exportGrades() {
+    // Real CSV download of the selected course's grades from mock rows.
+    // TODO: fetch grades with axios once the backend is ready, e.g.
+    // const { data } = await axios.get(`/instructor/grades/${course.courseId}`)
+    downloadCsv(
+      `${course.courseId}-grades.csv`,
+      ['Student', 'Course', 'Assignments', 'Quizzes', 'Overall', 'Standing'],
+      course.rows.map((row) => [
+        row.student,
+        course.courseTitle,
+        row.assignments ?? '',
+        row.quizzes ?? '',
+        row.overall ?? '',
+        row.standing,
+      ]),
+    )
+  }
 
   return (
     <>
@@ -62,6 +126,51 @@ export function InstructorGrades({ initialCourseId } = {}) {
               {course.average !== null ? ` · Average ${course.average}` : ''}
             </span>
           </div>
+
+          <section className={`${shared.card} ${styles.panel} mb-3 mb-md-4`}>
+            <div className={styles.headRow}>
+              <h3 className={styles.panelTitle}>Release grades</h3>
+              <span
+                className={`${shared.badge} ${courseRelease.published ? shared.badgeDue : ''}`}
+                role="status"
+              >
+                {courseRelease.published ? 'Published' : 'Not published'}
+                {courseRelease.locked ? ' · Locked' : ''}
+              </span>
+            </div>
+            <Toggle
+              id="gradesPublished"
+              label="Publish grades to students"
+              hint={
+                courseRelease.published
+                  ? 'Students can see these grades now.'
+                  : 'Students cannot see these grades yet.'
+              }
+              checked={courseRelease.published}
+              onChange={(published) => updateRelease({ published })}
+            />
+            <Toggle
+              id="gradesLocked"
+              label="Lock grades"
+              hint={
+                courseRelease.locked
+                  ? 'Marks are locked and cannot be changed.'
+                  : 'Lock once marking is finished for this course.'
+              }
+              checked={courseRelease.locked}
+              onChange={(locked) => updateRelease({ locked })}
+            />
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.quietBtn}
+                onClick={exportGrades}
+                disabled={course.rows.length === 0}
+              >
+                <i className="fa-solid fa-download" aria-hidden="true" /> Export CSV
+              </button>
+            </div>
+          </section>
 
           {course.rows.length === 0 ? (
             <EmptyState

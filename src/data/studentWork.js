@@ -202,6 +202,16 @@ export const quizzes = [
   },
 ]
 
+// How the final course grade is built. The overall shown per course
+// reflects graded work so far and settles as the rest is marked.
+// TODO: read these weights from the API once the backend is ready,
+// e.g. const { data } = await axios.get('/student/grades/weights')
+export const gradeWeights = [
+  { label: 'Assignments', weight: 40, detail: 'Marked assignment work' },
+  { label: 'Quizzes', weight: 30, detail: 'Auto-marked quiz scores' },
+  { label: 'Lectures watched', weight: 30, detail: 'Lectures completed in the course' },
+]
+
 export const courseGrades = [
   {
     courseId: 'javascript-fundamentals',
@@ -211,11 +221,39 @@ export const courseGrades = [
     lecturesLabel: '7 of 12 lectures',
     assignmentsAverage: 88,
     quizzesAverage: 90,
+    courseFeedback:
+      'Strong run, Youssef. Your async work is nearly there — keep naming things for what they do and the code will read itself.',
     items: [
-      { title: 'Quiz 3 — JavaScript basics', type: 'Quiz', score: 92, dateLabel: 'Fri 18 Dec' },
-      { title: 'DOM events exercise', type: 'Assignment', score: 88, dateLabel: 'Fri 11 Dec' },
-      { title: 'Quiz 2 — Scope and closures', type: 'Quiz', score: 88, dateLabel: 'Fri 11 Dec' },
-      { title: 'Fetch and error states', type: 'Assignment', score: 85, dateLabel: 'Fri 27 Nov' },
+      {
+        title: 'Quiz 3 — JavaScript basics',
+        type: 'Quiz',
+        score: 92,
+        dateLabel: 'Fri 18 Dec',
+        feedback: 'Nearly perfect. Revisit coercion once and this topic is closed.',
+      },
+      {
+        title: 'DOM events exercise',
+        type: 'Assignment',
+        score: 88,
+        dateLabel: 'Fri 11 Dec',
+        feedback:
+          'Good structure on the DOM task. Group your event listeners and it will read much better.',
+      },
+      {
+        title: 'Quiz 2 — Scope and closures',
+        type: 'Quiz',
+        score: 88,
+        dateLabel: 'Fri 11 Dec',
+        feedback: 'Closures are solid. The two misses were both about hoisting order.',
+      },
+      {
+        title: 'Fetch and error states',
+        type: 'Assignment',
+        score: 85,
+        dateLabel: 'Fri 27 Nov',
+        feedback:
+          'Loading and error states are handled well. Add a retry path for failed requests next time.',
+      },
     ],
   },
   {
@@ -226,10 +264,30 @@ export const courseGrades = [
     lecturesLabel: '4 of 12 lectures',
     assignmentsAverage: 92,
     quizzesAverage: null,
+    courseFeedback:
+      'Layout is your strength so far. Next step: keep the same care when the page has to work on a small phone screen.',
     items: [
-      { title: 'Grid layout rebuild', type: 'Assignment', score: 92, dateLabel: 'Fri 4 Dec' },
-      { title: 'Intro to the DOM', type: 'Assignment', score: 90, dateLabel: 'Fri 20 Nov' },
-      { title: 'Your first page', type: 'Assignment', score: 94, dateLabel: 'Fri 13 Nov' },
+      {
+        title: 'Grid layout rebuild',
+        type: 'Assignment',
+        score: 92,
+        dateLabel: 'Fri 4 Dec',
+        feedback: 'Clean grid, sensible breakpoints. Watch the gap sizes on narrow screens.',
+      },
+      {
+        title: 'Intro to the DOM',
+        type: 'Assignment',
+        score: 90,
+        dateLabel: 'Fri 20 Nov',
+        feedback: 'Selectors are tidy. Prefer textContent over innerHTML where you can.',
+      },
+      {
+        title: 'Your first page',
+        type: 'Assignment',
+        score: 94,
+        dateLabel: 'Fri 13 Nov',
+        feedback: 'Semantic and readable from the first try. Keep that habit.',
+      },
     ],
   },
   {
@@ -240,6 +298,7 @@ export const courseGrades = [
     lecturesLabel: 'Not started',
     assignmentsAverage: null,
     quizzesAverage: null,
+    courseFeedback: null,
     items: [],
   },
 ]

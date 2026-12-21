@@ -12,11 +12,46 @@
   display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
   border: 1.5px dashed var(--cy-line); border-radius: 12px;
   padding: 1.6rem 1rem; cursor: pointer; text-align: center;
-  color: var(--cy-ink-soft); transition: background 0.15s ease, border-color 0.15s ease;
+  color: var(--cy-ink-soft); transition: border-color 0.15s ease;
 }
-.dropZone:hover, .dropZone:focus-within {
-  background: var(--cy-bg-soft); border-color: var(--cy-lime);
-}
+.dropZone:hover, .dropZone:focus-within { border-color: var(--cy-lime); }
 .dropZone i { font-size: 1.4rem; color: var(--cy-muted); }
 .dropZone small { color: var(--cy-muted); }
 .deadline { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+
+.sideCard { height: auto; }
+.orDivider {
+  display: flex; align-items: center; gap: 0.9rem;
+  color: var(--cy-muted); font-size: 0.82rem; margin: 1.1rem 0;
+}
+.orDivider::before, .orDivider::after {
+  content: ''; flex: 1; border-top: 1px solid var(--cy-line);
+}
+.fieldError { color: #b3261e; font-size: 0.85rem; margin: 0.45rem 0 0; }
+.submittedBox {
+  margin-top: 1.5rem; background: var(--cy-bg-soft);
+  border: 1px solid var(--cy-line); border-radius: 12px; padding: 1.1rem 1.25rem;
+}
+.submittedLink {
+  color: var(--cy-ink); font-size: 0.88rem; text-align: right;
+  overflow-wrap: anywhere; min-width: 0;
+}
+.submittedLink:hover, .submittedLink:focus-visible { color: var(--cy-ink); }
+.ghostBtn {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  border: 1px solid var(--cy-ink); border-radius: 999px;
+  padding: 0.55rem 1.15rem; font-weight: 650; font-size: 0.9rem;
+  color: var(--cy-ink); background: transparent; cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.ghostBtn:hover, .ghostBtn:focus-visible {
+  background: transparent; border-color: var(--cy-lime-dark); transform: translateY(-1px);
+}
+.ghostBtn:focus-visible { outline: 2px solid var(--cy-ink); outline-offset: 3px; }
+.questionSent {
+  margin-top: 1rem; background: var(--cy-bg-soft);
+  border: 1px solid var(--cy-line); border-radius: 12px; padding: 1rem 1.1rem;
+  font-size: 0.92rem; color: var(--cy-ink-soft); line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.questionSent i { color: var(--cy-lime-dark); }
