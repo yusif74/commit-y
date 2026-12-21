@@ -78,3 +78,43 @@ a {
 }
 
 img, svg { max-width: 100%; }
+
+/* Clear keyboard focus everywhere (mouse clicks stay ring-free). */
+:focus-visible {
+  outline: 2px solid var(--cy-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--cy-lime);
+  border-radius: 4px;
+}
+
+/* Calm placeholder while a lazy route chunk downloads. */
+.page-fallback {
+  min-height: 45vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  color: var(--cy-muted);
+  font-size: 0.92rem;
+}
+
+.page-fallback-spinner {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--cy-line);
+  border-top-color: var(--cy-lime-dark);
+  animation: page-fallback-spin 0.8s linear infinite;
+}
+
+@keyframes page-fallback-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-fallback-spinner {
+    animation: none;
+  }
+}

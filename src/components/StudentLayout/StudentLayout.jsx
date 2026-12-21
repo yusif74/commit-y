@@ -1,5 +1,7 @@
+import { Suspense } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { endSession } from '../../auth/session.js'
+import PageFallback from '../PageFallback/PageFallback.jsx'
 import styles from './StudentLayout.module.css'
 
 const links = [
@@ -59,7 +61,9 @@ function StudentLayout() {
         </div>
       </header>
       <main className="container-fluid px-3 px-md-4 pt-3 pt-md-4 pb-4">
-        <Outlet />
+        <Suspense fallback={<PageFallback />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   )
