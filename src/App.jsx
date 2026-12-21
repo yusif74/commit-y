@@ -15,6 +15,7 @@ import QuizDetail from './pages/Quizzes/QuizDetail.jsx'
 import Grades from './pages/Grades/Grades.jsx'
 import GradeDetail from './pages/Grades/GradeDetail.jsx'
 import Profile from './pages/Profile/Profile.jsx'
+import NotFound from './pages/NotFound/NotFound.jsx'
 
 function App() {
   return (
@@ -44,7 +45,7 @@ function App() {
           <Route path="grades/:courseId" element={<GradeDetail />} />
           <Route path="profile" element={<Profile />} />
         </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   )

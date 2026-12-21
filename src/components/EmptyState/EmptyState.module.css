@@ -1,0 +1,16 @@
+.empty {
+  background: #fbfaf6; border: 1px solid var(--cy-line); border-radius: 14px;
+  padding: 2.4rem 1.4rem; text-align: center;
+}
+.icon {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--cy-bg-soft); border: 1px solid var(--cy-line);
+  color: var(--cy-ink-soft); font-size: 1.05rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-bottom: 1rem;
+}
+.title {
+  font-size: clamp(1.15rem, 1.7vw, 1.4rem); font-weight: 650;
+  letter-spacing: -0.015em; line-height: 1.2; margin-bottom: 0.45rem;
+}
+.text { color: var(--cy-muted); font-size: 0.92rem; margin: 0; }

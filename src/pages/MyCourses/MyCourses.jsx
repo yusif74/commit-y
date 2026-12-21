@@ -1,10 +1,18 @@
 import { Link } from 'react-router-dom'
 import { courses, recentLectures } from '../../data/courses.js'
+import EmptyState from '../../components/EmptyState/EmptyState.jsx'
 import styles from './MyCourses.module.css'
 
 function MyCourses() {
   return (
     <>
+      {courses.length === 0 ? (
+        <EmptyState
+          icon="fa-solid fa-book-open"
+          title="No courses yet"
+          text="Your courses will appear here once you are enrolled."
+        />
+      ) : (
       <div className="row g-3">
         {courses.map((course) => (
           <div className="col-12 col-md-6 col-xl-4" key={course.id}>
@@ -38,11 +46,15 @@ function MyCourses() {
           </div>
         ))}
       </div>
+      )}
 
       <div className="row g-3 mt-1">
         <div className="col-12">
           <section className={styles.card}>
             <p className={styles.meta}>Recent lectures</p>
+            {recentLectures.length === 0 ? (
+              <p className={`${styles.meta} mb-0`}>No lectures watched yet.</p>
+            ) : (
             <ul className={styles.list}>
               {recentLectures.map((item) => (
                 <li key={item.title}>
@@ -56,6 +68,7 @@ function MyCourses() {
                 </li>
               ))}
             </ul>
+            )}
           </section>
         </div>
       </div>

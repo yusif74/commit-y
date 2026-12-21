@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { assignments } from '../../data/studentWork.js'
 import BackButton from '../../components/BackButton/BackButton.jsx'
+import EmptyState from '../../components/EmptyState/EmptyState.jsx'
 import styles from '../studentShared.module.css'
 
 function badgeClass(status) {
@@ -19,6 +20,13 @@ function Assignments() {
         </p>
       </div>
 
+      {assignments.length === 0 ? (
+        <EmptyState
+          icon="fa-solid fa-file-lines"
+          title="No assignments yet"
+          text="New assignments will appear here when they are added."
+        />
+      ) : (
       <div className="row g-3">
         {assignments.map((item) => (
           <div className="col-12 col-md-6 col-xl-4" key={item.id}>
@@ -42,6 +50,7 @@ function Assignments() {
           </div>
         ))}
       </div>
+      )}
 
       <div className={styles.backRow}>
         <BackButton />

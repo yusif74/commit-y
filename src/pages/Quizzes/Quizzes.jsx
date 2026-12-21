@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { quizzes } from '../../data/studentWork.js'
 import BackButton from '../../components/BackButton/BackButton.jsx'
+import EmptyState from '../../components/EmptyState/EmptyState.jsx'
 import styles from '../studentShared.module.css'
 
 function badgeClass(status) {
@@ -19,6 +20,13 @@ function Quizzes() {
         </p>
       </div>
 
+      {quizzes.length === 0 ? (
+        <EmptyState
+          icon="fa-solid fa-circle-question"
+          title="No quizzes yet"
+          text="New quizzes will appear here when they are added."
+        />
+      ) : (
       <div className="row g-3">
         {quizzes.map((quiz) => (
           <div className="col-12 col-md-6 col-xl-4" key={quiz.id}>
@@ -42,6 +50,7 @@ function Quizzes() {
           </div>
         ))}
       </div>
+      )}
 
       <div className={styles.backRow}>
         <BackButton />

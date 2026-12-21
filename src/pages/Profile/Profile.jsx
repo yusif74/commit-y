@@ -35,6 +35,16 @@ const validationSchema = Yup.object({
     .required('Enter a valid phone number.'),
 })
 
+const passwordValidationSchema = Yup.object({
+  currentPassword: Yup.string().required('Enter your current password.'),
+  newPassword: Yup.string()
+    .min(8, 'Use at least 8 characters.')
+    .required('Enter a new password.'),
+  confirmPassword: Yup.string()
+    .oneOf([Yup.ref('newPassword')], 'Passwords do not match.')
+    .required('Confirm your new password.'),
+})
+
 const accountRows = [
   { label: 'Account status', value: 'Approved' },
   { label: 'Joined', value: '12 Jan 2026' },
@@ -44,6 +54,7 @@ const accountRows = [
 
 function Profile() {
   const [saved, setSaved] = useState(false)
+  const [passwordSaved, setPasswordSaved] = useState(false)
 
   const formik = useFormik({
     initialValues: {
@@ -60,10 +71,49 @@ function Profile() {
     },
   })
 
+  const passwordFormik = useFormik({
+    initialValues: {
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: '',
+    },
+    validationSchema: passwordValidationSchema,
+    onSubmit: (values, { resetForm }) => {
+      // TODO: send the password change to the API with axios once the
+      // backend is ready, e.g.
+      // await axios.put('/student/profile/password', {
+      //   currentPassword: values.currentPassword,
+      //   newPassword: values.newPassword,
+      // })
+      void values
+      resetForm()
+      setPasswordSaved(true)
+    },
+  })
+
+  function handlePasswordChange(event) {
+    setPasswordSaved(false)
+    passwordFormik.handleChange(event)
+  }
+
   function handleChange(event) {
     setSaved(false)
     formik.handleChange(event)
   }
+
+  const passwordFields = [
+    {
+      name: 'currentPassword',
+      label: 'Current password',
+      autoComplete: 'current-password',
+    },
+    { name: 'newPassword', label: 'New password', autoComplete: 'new-password' },
+    {
+      name: 'confirmPassword',
+      label: 'Confirm new password',
+      autoComplete: 'new-password',
+    },
+  ]
 
   const fields = [
     { name: 'fullName', label: 'Full name', type: 'text', autoComplete: 'name' },
@@ -144,6 +194,51 @@ function Profile() {
 
               <button type="submit" className={styles.saveBtn}>
                 Save changes
+              </button>
+            </form>
+          </section>
+
+          <section className={`${shared.card} ${styles.panel} mt-3`} aria-label="Change password">
+            <h2 className={shared.sectionLabel}>Change password</h2>
+
+            {passwordSaved && (
+              <p className={styles.saved} role="status">
+                <i className="fa-solid fa-check" aria-hidden="true" /> Password updated.
+              </p>
+            )}
+
+            <form onSubmit={passwordFormik.handleSubmit} noValidate>
+              {passwordFields.map((field) => (
+                <div className={styles.field} key={field.name}>
+                  <label htmlFor={field.name} className={styles.label}>
+                    {field.label}
+                  </label>
+                  <input
+                    id={field.name}
+                    name={field.name}
+                    type="password"
+                    autoComplete={field.autoComplete}
+                    className={`${styles.input} ${
+                      passwordFormik.touched[field.name] &&
+                      passwordFormik.errors[field.name]
+                        ? styles.inputError
+                        : ''
+                    }`}
+                    value={passwordFormik.values[field.name]}
+                    onChange={handlePasswordChange}
+                    onBlur={passwordFormik.handleBlur}
+                  />
+                  {passwordFormik.touched[field.name] &&
+                    passwordFormik.errors[field.name] && (
+                      <p className={styles.error}>
+                        {passwordFormik.errors[field.name]}
+                      </p>
+                    )}
+                </div>
+              ))}
+
+              <button type="submit" className={styles.saveBtn}>
+                Update password
               </button>
             </form>
           </section>

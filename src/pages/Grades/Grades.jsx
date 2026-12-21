@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { courseGrades } from '../../data/studentWork.js'
 import BackButton from '../../components/BackButton/BackButton.jsx'
+import EmptyState from '../../components/EmptyState/EmptyState.jsx'
 import styles from '../studentShared.module.css'
 
 function Grades() {
@@ -13,6 +14,13 @@ function Grades() {
         </p>
       </div>
 
+      {courseGrades.length === 0 ? (
+        <EmptyState
+          icon="fa-solid fa-chart-simple"
+          title="No grades yet"
+          text="Your grades will appear here as your work is marked."
+        />
+      ) : (
       <div className="row g-3">
         {courseGrades.map((course) => (
           <div className="col-12 col-md-6 col-xl-4" key={course.courseId}>
@@ -47,6 +55,7 @@ function Grades() {
           </div>
         ))}
       </div>
+      )}
 
       <div className={styles.backRow}>
         <BackButton />
