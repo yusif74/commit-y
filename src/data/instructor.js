@@ -217,20 +217,42 @@ export const instructorCourses = [
 ]
 
 // TODO: axios.get('/instructor/grading')
-export const gradingSubmissions = needsGrading.map((item, index) => ({
-  ...item,
-  course: index < 2 ? 'Node.js and Express' : 'JavaScript Fundamentals',
-  fileName: index < 2 ? 'rest-api.zip' : 'fetch-states.zip',
-  fileLabel: index < 2 ? '1.8 MB' : '640 KB',
-  note: 'My submission for this assignment. The README explains how to run it.',
-  rubric: 'Routes 40 · errors 30 · quality 20 · readme 10',
-  status: 'Waiting',
-}))
+export const gradingSubmissions = [
+  ...needsGrading.map((item, index) => ({
+    ...item,
+    course: index < 2 ? 'Node.js and Express' : 'JavaScript Fundamentals',
+    fileName: index < 2 ? 'rest-api.zip' : 'fetch-states.zip',
+    fileLabel: index < 2 ? '1.8 MB' : '640 KB',
+    note: 'My submission for this assignment. The README explains how to run it.',
+    rubric: 'Routes 40 · errors 30 · quality 20 · readme 10',
+    status: 'Waiting',
+  })),
+  {
+    id: 'submission-06', studentName: 'Nour Hassan',
+    assignment: 'Responsive patterns', course: 'Front-End Development',
+    submittedLabel: '3 hours ago', fileName: 'responsive-patterns.zip',
+    fileLabel: '920 KB',
+    note: 'Checked it on a small screen first, then scaled it up.',
+    rubric: 'Layout 40 · responsiveness 30 · quality 20 · readme 10',
+    status: 'Waiting',
+  },
+  {
+    id: 'submission-07', studentName: 'Omar Khaled',
+    assignment: 'Layout with grid and flex', course: 'Front-End Development',
+    submittedLabel: 'yesterday', fileName: 'grid-flex-layout.zip',
+    fileLabel: '780 KB',
+    note: 'The README explains the layout choices.',
+    rubric: 'Layout 40 · spacing 30 · quality 20 · readme 10',
+    status: 'Waiting',
+  },
+]
 
 export const gradedSubmissions = [
   { id: 'graded-01', studentName: 'Nour Hassan', assignment: 'Fetch and error states', course: 'JavaScript Fundamentals', submittedLabel: '20 Dec', score: 81, feedback: 'Clean handling of the error states.' },
   { id: 'graded-02', studentName: 'Hana Mostafa', assignment: 'The DOM in practice', course: 'Front-End Development', submittedLabel: '16 Dec', score: 64, feedback: 'Works, but tidy the event listeners.' },
   { id: 'graded-03', studentName: 'Ali Sherif', assignment: 'Your first page', course: 'Front-End Development', submittedLabel: '11 Dec', score: 42, feedback: 'Missing the second section, resubmit when ready.' },
+  { id: 'graded-04', studentName: 'Salma Nabil', assignment: 'Fetch and error states', course: 'JavaScript Fundamentals', submittedLabel: '19 Dec', score: 96, feedback: 'Excellent, clear and complete.' },
+  { id: 'graded-05', studentName: 'Youssef Sameh', assignment: 'Express routes — first API', course: 'Node.js and Express', submittedLabel: '18 Dec', score: 88, feedback: 'Solid routes, watch the error shapes.' },
 ]
 
 // TODO: axios.get('/instructor/grades')

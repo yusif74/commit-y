@@ -8,6 +8,18 @@ import EmptyState from '../../components/EmptyState/EmptyState.jsx'
 import shared from '../studentShared.module.css'
 import styles from './instructorShared.module.css'
 
+// Submissions are grouped by course, like Students, so a long
+// grading queue stays easy to scan when there are many students.
+const courseOrder = [
+  'Front-End Development',
+  'JavaScript Fundamentals',
+  'Node.js and Express',
+]
+
+function initials(name) {
+  return name.split(' ').map((part) => part[0]).slice(0, 2).join('')
+}
+
 export function InstructorGrading() {
   const location = useLocation()
   const [tab, setTab] = useState('Waiting')
@@ -21,6 +33,12 @@ export function InstructorGrading() {
     ? [location.state.gradedItem, ...gradedSubmissions]
     : gradedSubmissions
   const shown = tab === 'Waiting' ? waiting : graded
+  const groups = courseOrder
+    .map((course) => ({
+      course,
+      submissions: shown.filter((item) => item.course === course),
+    }))
+    .filter((group) => group.submissions.length > 0)
 
   return (
     <>
@@ -60,43 +78,63 @@ export function InstructorGrading() {
           }
         />
       ) : (
-        <div className="row g-3">
-          {shown.map((item) => (
-            <div className="col-12 col-md-6 col-xl-4" key={item.id}>
-              {tab === 'Waiting' ? (
-                <Link
-                  to={`/instructor/grading/${item.id}`}
-                  className={`${shared.card} ${shared.clickCard}`}
-                  aria-label={`Grade ${item.studentName}`}
-                >
-                  <div className="d-flex justify-content-between align-items-start gap-2">
-                    <p className={shared.meta}>{item.course}</p>
-                    <span className={`${shared.badge} ${shared.badgeDue}`}>Waiting</span>
-                  </div>
-                  <h2 className={shared.cardTitle}>{item.studentName}</h2>
-                  <p className={shared.gradeScore}>{item.assignment}</p>
-                  <div className={shared.cardFoot}>
-                    <p className={shared.meta}>Submitted {item.submittedLabel}</p>
-                    <p className={shared.meta}>Grade →</p>
-                  </div>
-                </Link>
-              ) : (
-                <section className={`${shared.card} ${shared.clickCard}`}>
-                  <div className="d-flex justify-content-between align-items-start gap-2">
-                    <p className={shared.meta}>{item.course}</p>
-                    <span className={shared.badge}>Graded</span>
-                  </div>
-                  <h2 className={shared.cardTitle}>{item.studentName}</h2>
-                  <p className={shared.gradeScore}>Overall {item.score}</p>
-                  <div className={shared.cardFoot}>
-                    <p className={shared.meta}>{item.assignment}</p>
-                    <p className={shared.meta}>{item.submittedLabel}</p>
-                  </div>
-                </section>
-              )}
+        groups.map((group) => (
+          <section key={group.course} className={styles.studentGroup}>
+            <div className={styles.groupHead}>
+              <h2 className={styles.groupTitle}>{group.course}</h2>
+              <span className={shared.badge}>
+                {group.submissions.length}{' '}
+                {group.submissions.length === 1 ? 'submission' : 'submissions'}
+              </span>
             </div>
-          ))}
-        </div>
+            <ul className={styles.studentList}>
+              {group.submissions.map((item) => (
+                <li key={item.id}>
+                  {tab === 'Waiting' ? (
+                    <Link
+                      to={`/instructor/grading/${item.id}`}
+                      className={styles.studentRow}
+                      aria-label={`Grade ${item.studentName}`}
+                    >
+                      <span className={styles.miniAvatar} aria-hidden="true">
+                        {initials(item.studentName)}
+                      </span>
+                      <span className={styles.studentInfo}>
+                        <span className={styles.studentName}>{item.studentName}</span>
+                        <span className={styles.studentMeta}>
+                          {item.assignment} · {item.course}
+                        </span>
+                      </span>
+                      <span className={styles.studentProgress}>
+                        Submitted {item.submittedLabel}
+                      </span>
+                      <span className={`${shared.badge} ${shared.badgeDue}`}>
+                        Waiting
+                      </span>
+                      <span className={styles.rowArrow} aria-hidden="true">→</span>
+                    </Link>
+                  ) : (
+                    <div className={styles.studentRow}>
+                      <span className={styles.miniAvatar} aria-hidden="true">
+                        {initials(item.studentName)}
+                      </span>
+                      <span className={styles.studentInfo}>
+                        <span className={styles.studentName}>{item.studentName}</span>
+                        <span className={styles.studentMeta}>
+                          {item.assignment} · {item.course}
+                        </span>
+                      </span>
+                      <span className={styles.studentProgress}>
+                        Submitted {item.submittedLabel}
+                      </span>
+                      <span className={shared.badge}>Graded {item.score}</span>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
       )}
 
       <div className={shared.backRow}>

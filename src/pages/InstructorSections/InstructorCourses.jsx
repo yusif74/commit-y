@@ -31,6 +31,10 @@ function inputProps(formik, name) {
   }
 }
 
+// Courses are compact stacked rows grouped by track, a touch bigger
+// than the student rows, so many courses stay easy to scan.
+const trackOrder = ['Front-end track', 'Back-end track']
+
 export function InstructorCourses() {
   const location = useLocation()
   const [courses, setCourses] = useState(() =>
@@ -39,6 +43,12 @@ export function InstructorCourses() {
       : instructorCourses,
   )
   void setCourses
+  const groups = trackOrder
+    .map((track) => ({
+      track,
+      courses: courses.filter((course) => course.track === track),
+    }))
+    .filter((group) => group.courses.length > 0)
 
   return (
     <>
@@ -66,33 +76,52 @@ export function InstructorCourses() {
           text="Create your first course and it will appear here."
         />
       ) : (
-        <div className="row g-3">
-          {courses.map((course) => (
-            <div className="col-12 col-md-6 col-xl-4" key={course.id}>
-              <Link
-                to={`/instructor/courses/${course.id}`}
-                state={course.id.startsWith('course-') ? { course } : undefined}
-                className={`${shared.card} ${shared.clickCard}`}
-                aria-label={`Open ${course.title}`}
-              >
-                <div className="d-flex justify-content-between align-items-start gap-2">
-                  <p className={shared.meta}>{course.code} · {course.track}</p>
-                  <span className={`${shared.badge} ${course.status === 'Published' ? shared.badgeDue : ''}`}>
-                    {course.status}
-                  </span>
-                </div>
-                <h2 className={shared.cardTitle}>{course.title}</h2>
-                <p className={shared.gradeScore}>{course.lectures.length} lectures</p>
-                <div className={shared.cardFoot}>
-                  <p className={shared.meta}>{course.students} students</p>
-                  <p className={shared.meta}>
-                    {course.lectures.filter((l) => l.status === 'Published').length} published
-                  </p>
-                </div>
-              </Link>
+        groups.map((group) => (
+          <section key={group.track} className={styles.studentGroup}>
+            <div className={styles.groupHead}>
+              <h2 className={styles.groupTitle}>{group.track}</h2>
+              <span className={shared.badge}>
+                {group.courses.length}{' '}
+                {group.courses.length === 1 ? 'course' : 'courses'}
+              </span>
             </div>
-          ))}
-        </div>
+            <ul className={styles.studentList}>
+              {group.courses.map((course) => (
+                <li key={course.id}>
+                  <Link
+                    to={`/instructor/courses/${course.id}`}
+                    state={course.id.startsWith('course-') ? { course } : undefined}
+                    className={styles.courseRow}
+                    aria-label={`Open ${course.title}`}
+                  >
+                    <span className={styles.courseIcon} aria-hidden="true">
+                      <i className="fa-solid fa-book-open" />
+                    </span>
+                    <span className={styles.studentInfo}>
+                      <span className={styles.courseTitle}>{course.title}</span>
+                      <span className={styles.courseMeta}>
+                        {course.code} · {course.track}
+                      </span>
+                    </span>
+                    <span className={styles.courseStats}>
+                      {course.lectures.length} lectures
+                      <span className={styles.courseMeta}>
+                        {' '}· {course.students} students ·{' '}
+                        {course.lectures.filter((l) => l.status === 'Published').length} published
+                      </span>
+                    </span>
+                    <span
+                      className={`${shared.badge} ${course.status === 'Published' ? shared.badgeDue : ''}`}
+                    >
+                      {course.status}
+                    </span>
+                    <span className={styles.rowArrow} aria-hidden="true">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
       )}
 
       <div className={shared.backRow}>

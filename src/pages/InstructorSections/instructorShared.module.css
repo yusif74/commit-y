@@ -129,3 +129,35 @@ textarea.input { resize: vertical; min-height: 5rem; }
 @media (max-width: 575.98px) {
   .gradeRow { flex-wrap: wrap; padding: 0.65rem 0.8rem; }
 }
+
+/* Courses: compact stacked rows, a touch bigger than the student rows. */
+.courseRow {
+  display: flex; align-items: center; gap: 1rem;
+  background: #fbfaf6; border: 1px solid var(--cy-line); border-radius: 14px;
+  padding: 0.72rem 0.95rem; color: inherit; text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.courseRow:hover, .courseRow:focus-visible {
+  color: inherit; text-decoration: none;
+  background: var(--cy-bg-soft); border-color: var(--cy-lime);
+  box-shadow: 0 0 0 1px var(--cy-lime);
+}
+.courseRow:focus-visible { outline: 2px solid var(--cy-ink); outline-offset: 3px; }
+.courseIcon {
+  width: 40px; height: 40px; border-radius: 12px; flex: none;
+  background: var(--cy-ink); color: var(--cy-lime); font-size: 1rem;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.courseTitle { font-weight: 650; font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; }
+.courseMeta { color: var(--cy-muted); font-size: 0.84rem; line-height: 1.35; overflow-wrap: anywhere; }
+.courseStats {
+  flex: none; text-align: end; font-size: 0.9rem; color: var(--cy-ink-soft);
+  white-space: nowrap;
+}
+.courseRow:hover .rowArrow, .courseRow:focus-visible .rowArrow {
+  transform: translateX(3px); color: var(--cy-ink);
+}
+@media (max-width: 575.98px) {
+  .courseRow { flex-wrap: wrap; padding: 0.8rem 0.9rem; }
+  .courseStats { order: 4; flex-basis: 100%; text-align: start; margin-inline-start: 3.75rem; }
+}
