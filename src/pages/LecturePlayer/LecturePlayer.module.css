@@ -112,7 +112,7 @@
 }
 .controlsGroup { display: flex; align-items: center; gap: 0.15rem; }
 .controlButton {
-  position: relative; width: 34px; height: 34px; border-radius: 8px;
+  position: relative; width: 32px; height: 32px; border-radius: 8px;
   border: 1px solid transparent; background: transparent; color: #f4f2ea;
   display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -120,9 +120,27 @@
 .controlButton:hover, .controlButton:focus-visible { background: rgba(255,255,255,0.08); color: var(--cy-lime); }
 .skipLabel { position: absolute; font-size: 0.46rem; font-weight: 700; margin-top: 2px; }
 .volumeGroup { display: flex; align-items: center; gap: 0.15rem; }
+/* Volume stays clearly quieter than the seek bar: shorter, thinner track, smaller knob. */
 .volumeSlider {
-  width: 48px; accent-color: var(--cy-lime); cursor: pointer; height: 12px;
+  -webkit-appearance: none; appearance: none;
+  width: 38px; height: 12px; margin: 0; background: transparent; cursor: pointer;
 }
+.volumeSlider::-webkit-slider-runnable-track {
+  height: 2px; border-radius: 999px; background: #44463c;
+}
+.volumeSlider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 8px; height: 8px; margin-top: -3px; border-radius: 50%;
+  background: var(--cy-lime); border: 0;
+}
+.volumeSlider::-moz-range-track {
+  height: 2px; border-radius: 999px; background: #44463c;
+}
+.volumeSlider::-moz-range-thumb {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--cy-lime); border: 0;
+}
+.volumeSlider:focus-visible { outline: 2px solid var(--cy-lime); outline-offset: 2px; border-radius: 6px; }
 .controlsTime { color: #9a9c92; font-size: 0.72rem; font-variant-numeric: tabular-nums; margin-left: 0.25rem; white-space: nowrap; }
 .speedWrap { position: relative; }
 .speedButton {
@@ -147,10 +165,11 @@
 }
 .speedOption:hover, .speedOption:focus-visible { background: rgba(255,255,255,0.08); }
 .speedOptionActive { color: var(--cy-lime); font-weight: 700; }
+/* Same size family as the speed button beside it (30px height, same text scale). */
 .fullscreenButton {
-  height: 32px; padding: 0 0.6rem; border-radius: 999px;
+  height: 30px; padding: 0 0.5rem; border-radius: 7px;
   border: 1px solid var(--cy-lime); background: var(--cy-lime); color: var(--cy-ink);
-  font-weight: 600; font-size: 0.72rem;
+  font-weight: 600; font-size: 0.72rem; line-height: 1;
   display: inline-flex; align-items: center; gap: 0.3rem;
   transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
