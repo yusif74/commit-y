@@ -60,3 +60,15 @@
   .menuButton { display: inline-flex; }
   .mobileNav { display: flex; }
 }
+
+@media (max-width: 991.98px) {
+  .mobileNav { max-height: calc(100dvh - 4.5rem); overflow-y: auto; }
+}
+@media (max-width: 575.98px) {
+  /* Logo + badge + avatar + sign out + menu overflowed a 320px header. */
+  .roleBadge { display: none; }
+  .avatar { width: 34px; height: 34px; }
+  .menuButton { width: 40px; height: 40px; }
+  .signOut { padding-inline: 0.4rem; }
+}
+

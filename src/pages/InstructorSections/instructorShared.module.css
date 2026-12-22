@@ -366,3 +366,28 @@ textarea.input { resize: vertical; min-height: 5rem; }
   padding-top: 0.8rem; margin-top: 0.4rem; font-weight: 600;
 }
 .draftBadge { margin-inline-start: 0.5rem; }
+
+@media (max-width: 575.98px) {
+  .groupHead { flex-wrap: wrap; gap: 0.35rem 0.8rem; }
+  .courseStats { margin-inline-start: 3.5rem; }
+  .gradeOverall { order: 4; margin-inline-start: 2.85rem; }
+  .questionCard { padding: 0.95rem 0.9rem; }
+  .questionHead { flex-wrap: wrap; gap: 0.4rem 0.8rem; }
+  .optionRow { gap: 0.5rem; }
+  .dropzone { padding: 0.9rem; gap: 0.7rem; }
+  .toolbar .searchWrap { flex-basis: 100%; }
+  .headActions { width: 100%; }
+  .headActions .primaryBtn, .headActions .quietBtn {
+    flex: 1; justify-content: center; text-align: center;
+  }
+  .toggleRow { gap: 0.75rem; }
+  .rubricRow { flex-wrap: wrap; gap: 0.35rem 0.8rem; }
+  .rubricLabel { flex-basis: 100%; }
+  .rubricInput { width: 4.5rem; }
+  .reorderBtn { width: 32px; height: 26px; }
+  .fileRow { flex-wrap: wrap; }
+  .tableWrap { -webkit-overflow-scrolling: touch; }
+  .table { min-width: 30rem; }
+  .distBar { min-width: 4rem; }
+}
+

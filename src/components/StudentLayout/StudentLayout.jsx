@@ -25,7 +25,7 @@ function StudentLayout() {
     <div className={styles.shell}>
       <header className={styles.header}>
         <div className="container-fluid px-3 px-md-4">
-          <div className="d-flex align-items-center gap-3 gap-md-4 py-3">
+          <div className={`d-flex align-items-center gap-3 gap-md-4 py-3 ${styles.headerRow}`}>
             <Link to="/student/courses" className={styles.logo}>
               Commit-Y
             </Link>

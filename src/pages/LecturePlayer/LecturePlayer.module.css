@@ -203,3 +203,11 @@
   .chapterRow, .materialRow { gap: 0.6rem; padding-inline: 0.45rem; font-size: 0.88rem; }
   .finishButton { max-width: 100%; }
 }
+
+@media (max-width: 400px) {
+  /* Time already shows on the screen corner; dropping it here keeps
+     speed + fullscreen on the same line as play/skip/volume. */
+  .controlsTime { display: none; }
+  .controlsBar { gap: 0.2rem 0.3rem; }
+}
+

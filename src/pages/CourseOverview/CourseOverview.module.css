@@ -98,3 +98,12 @@ a.row:focus-visible { outline: 2px solid var(--cy-ink); outline-offset: 2px; }
   .materialRow { gap: 0.6rem; }
   .materialIcon { width: 30px; height: 30px; }
 }
+
+@media (max-width: 575.98px) {
+  .title { font-size: 1.5rem; overflow-wrap: anywhere; }
+  .heroMeta { min-width: 0; overflow-wrap: anywhere; }
+  .statRow, .statHead { flex-wrap: wrap; gap: 0.3rem 0.8rem; }
+  .statRow .meta, .statHead .meta { white-space: normal; }
+  .badge { white-space: normal; text-align: center; }
+}
+

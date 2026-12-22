@@ -31,3 +31,13 @@
 }
 .signOut:hover i, .signOut:focus-visible i { transform: translateX(2px); }
 .signOut:focus-visible { outline: 2px solid var(--cy-ink); outline-offset: 3px; }
+
+@media (max-width: 767.98px) {
+  /* Nav gets its own full-width row instead of being squeezed into a
+     hidden-scroll strip between the logo and the avatar. */
+  .headerRow { flex-wrap: wrap; row-gap: 0.35rem; }
+  .nav { order: 3; flex-basis: 100%; gap: 1.15rem; padding-bottom: 0.15rem; }
+  .avatar { width: 34px; height: 34px; }
+  .signOut { padding-inline: 0.4rem; }
+}
+

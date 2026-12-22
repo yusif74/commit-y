@@ -38,3 +38,12 @@ a.row { border-radius: 8px; padding-inline: 0.6rem; margin-inline: -0.6rem; tran
 a.row:hover, a.row:focus-visible { color: var(--cy-ink); background: var(--cy-bg-soft); }
 
 .row > span:first-child, .statRow > span:first-child, .chapterRow > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 575.98px) {
+  .card { padding: 1.05rem 1rem; }
+  .courseTitle { min-height: 0; font-size: 1.25rem; }
+  .row { flex-wrap: wrap; gap: 0.3rem 0.8rem; }
+  .row .meta { white-space: normal; }
+  .badge { white-space: normal; text-align: center; }
+}
+

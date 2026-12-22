@@ -86,3 +86,14 @@
   text-transform: uppercase; color: var(--cy-muted); margin-bottom: 0.9rem;
 }
 .bodyText { color: var(--cy-ink-soft); line-height: 1.65; }
+
+@media (max-width: 575.98px) {
+  .card { padding: 1.05rem 1rem; }
+  .pageTitle { font-size: 1.65rem; }
+  .clickCard { min-height: 0; }
+  .row { flex-wrap: wrap; gap: 0.35rem 0.8rem; }
+  .badge { white-space: normal; text-align: center; }
+  .backBtn { max-width: 100%; padding-inline-end: 1rem; }
+  .cardFoot { gap: 0.4rem 0.8rem; }
+}
+

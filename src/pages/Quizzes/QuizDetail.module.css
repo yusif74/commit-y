@@ -77,3 +77,11 @@
   padding: 0.65rem 0.9rem; font-size: 0.9rem; color: #6b4e00;
   margin-bottom: 1rem; line-height: 1.45;
 }
+
+@media (max-width: 575.98px) {
+  .option { padding: 0.85rem 0.9rem; gap: 0.65rem; overflow-wrap: anywhere; }
+  .navBtn { padding: 0.55rem 0.95rem; }
+  .reviewRow { gap: 0.65rem; flex-wrap: wrap; }
+  .timer { font-size: 0.92rem; }
+}
+

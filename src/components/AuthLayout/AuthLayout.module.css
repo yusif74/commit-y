@@ -112,3 +112,10 @@
   color: var(--cy-muted);
   margin-top: 1.2rem;
 }
+
+@media (max-width: 575.98px) {
+  .column { padding-block: 2rem; }
+  .topRight { font-size: 0.82rem; padding-left: 0.75rem; }
+  .title { font-size: 1.75rem; }
+}
+

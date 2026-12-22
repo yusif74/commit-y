@@ -55,3 +55,11 @@
   overflow-wrap: anywhere;
 }
 .questionSent i { color: var(--cy-lime-dark); }
+
+@media (max-width: 575.98px) {
+  .requirements li { gap: 0.65rem; }
+  .feedback, .submittedBox { padding: 1rem; }
+  .ghostBtn { max-width: 100%; justify-content: center; text-align: center; }
+  .dropZone { padding: 1.2rem 0.8rem; overflow-wrap: anywhere; }
+}
+

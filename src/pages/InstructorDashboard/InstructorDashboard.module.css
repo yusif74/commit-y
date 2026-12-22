@@ -85,5 +85,21 @@
 .gradeAction { font-weight: 600; font-size: 0.88rem; white-space: nowrap; flex: none; }
 
 @media (max-width: 575.98px) {
-  .approvalActions { margin-inline-start: 3rem; }
+  .statCard { min-height: 0; }
+  .panelHead { flex-wrap: wrap; gap: 0.4rem 0.8rem; }
+  .notice { overflow-wrap: anywhere; }
+  /* Pending approval: avatar + name on the first line, Approve/Reject
+     full-width tap targets on their own line underneath, aligned with
+     the name. Previously the buttons squeezed beside the name and were
+     pushed right by a fixed margin. */
+  .approvalRow { align-items: flex-start; gap: 0.7rem; }
+  .approvalInfo { flex-basis: calc(100% - 3.1rem); padding-top: 0.15rem; }
+  .approvalActions {
+    order: 3; display: flex; width: 100%;
+    margin-inline-start: 0; padding-inline-start: 3.1rem;
+  }
+  .approveBtn, .rejectBtn { flex: 1; padding-block: 0.55rem; }
+  .gradingRow { flex-wrap: wrap; gap: 0.5rem 0.7rem; }
+  .gradingRow .approvalInfo { flex-basis: calc(100% - 2.4rem); }
+  .gradeAction { margin-inline-start: auto; }
 }

@@ -51,3 +51,8 @@
   .weightBox { display: flex; align-items: baseline; gap: 0.9rem; }
   .weightValue { margin: 0; flex: none; }
 }
+
+@media (max-width: 575.98px) {
+  .weightBox { flex-wrap: wrap; gap: 0.3rem 0.9rem; }
+  .markBadge { display: inline-block; margin: 0.25rem 0 0; }
+}

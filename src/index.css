@@ -126,3 +126,13 @@ img, svg { max-width: 100%; }
     animation: none;
   }
 }
+
+/* Small-screen safeguards: nothing may force horizontal scroll, long
+   words/emails wrap, and form fields stay at 16px so iOS does not zoom
+   the page when a student taps an input. */
+@media (max-width: 767.98px) {
+  input, select, textarea { font-size: 16px; }
+  h1, h2, h3 { overflow-wrap: anywhere; }
+  .btn-lime { white-space: normal; text-align: center; }
+}
+
